@@ -1,0 +1,16 @@
+# The PDK's start-up file for cid. A project's cid.init.py runs it:
+#
+#     import os, runpy
+#     runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
+
+import os
+
+import cid
+
+folder = os.path.dirname(os.path.abspath(__file__))
+
+# The technology every layout is drawn in: layers, grid and cut rules.
+cid.technology.load(os.path.join(folder, "ihp-sg13g2.json"))
+
+# What a new inspector setup starts from: the PDK's models and corners.
+cid.inspector.template = os.path.join(folder, "cid.inspector.template.json")

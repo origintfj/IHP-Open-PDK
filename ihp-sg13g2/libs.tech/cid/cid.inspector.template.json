@@ -1,0 +1,188 @@
+{
+  "format": "cid-inspector-setup",
+  "simulator": "ngspice",
+  "design_tool": "xschem",
+  "results": "runs",
+  "max_jobs": null,
+  "libraries": {
+    "ngspice": [
+      {
+        "name": "mos_lv",
+        "file": "$PDK_ROOT/$PDK/libs.tech/ngspice/models/cornerMOSlv.lib"
+      },
+      {
+        "name": "mos_hv",
+        "file": "$PDK_ROOT/$PDK/libs.tech/ngspice/models/cornerMOShv.lib"
+      },
+      {
+        "name": "hbt",
+        "file": "$PDK_ROOT/$PDK/libs.tech/ngspice/models/cornerHBT.lib"
+      },
+      {
+        "name": "res",
+        "file": "$PDK_ROOT/$PDK/libs.tech/ngspice/models/cornerRES.lib"
+      },
+      {
+        "name": "cap",
+        "file": "$PDK_ROOT/$PDK/libs.tech/ngspice/models/cornerCAP.lib"
+      },
+      {
+        "name": "dio",
+        "file": "$PDK_ROOT/$PDK/libs.tech/ngspice/models/cornerDIO.lib"
+      },
+      {
+        "name": "moscap",
+        "file": "$PDK_ROOT/$PDK/libs.tech/ngspice/models/cornerMOSCAP.lib"
+      },
+      {
+        "name": null,
+        "file": "$PDK_ROOT/$PDK/libs.tech/ngspice/models/sg13g2_bondpad.lib"
+      }
+    ],
+    "xyce": [
+      {
+        "name": "mos_lv",
+        "file": "$PDK_ROOT/$PDK/libs.tech/xyce/models/cornerMOSlv.lib"
+      },
+      {
+        "name": "mos_hv",
+        "file": "$PDK_ROOT/$PDK/libs.tech/xyce/models/cornerMOShv.lib"
+      },
+      {
+        "name": "hbt",
+        "file": "$PDK_ROOT/$PDK/libs.tech/xyce/models/cornerHBT.lib"
+      },
+      {
+        "name": "res",
+        "file": "$PDK_ROOT/$PDK/libs.tech/xyce/models/cornerRES.lib"
+      },
+      {
+        "name": "cap",
+        "file": "$PDK_ROOT/$PDK/libs.tech/xyce/models/cornerCAP.lib"
+      },
+      {
+        "name": "dio",
+        "file": "$PDK_ROOT/$PDK/libs.tech/xyce/models/cornerDIO.lib"
+      },
+      {
+        "name": "moscap",
+        "file": "$PDK_ROOT/$PDK/libs.tech/xyce/models/cornerMOSCAP.lib"
+      },
+      {
+        "name": null,
+        "file": "$PDK_ROOT/$PDK/libs.tech/xyce/models/sg13g2_bondpad.lib"
+      }
+    ]
+  },
+  "parameters": {
+    "temp": 27
+  },
+  "corners": [
+    {
+      "name": "tt",
+      "sections": {
+        "mos_lv": "mos_tt",
+        "mos_hv": "mos_tt",
+        "hbt": "hbt_typ",
+        "res": "res_typ",
+        "cap": "cap_typ",
+        "dio": "dio_tt",
+        "moscap": "moscap_tt"
+      },
+      "parameters": {
+        "temp": 27
+      }
+    },
+    {
+      "name": "ss",
+      "sections": {
+        "mos_lv": "mos_ss",
+        "mos_hv": "mos_ss",
+        "hbt": "hbt_typ",
+        "res": "res_typ",
+        "cap": "cap_typ",
+        "dio": "dio_tt",
+        "moscap": "moscap_tt"
+      },
+      "parameters": {
+        "temp": 27
+      }
+    },
+    {
+      "name": "ff",
+      "sections": {
+        "mos_lv": "mos_ff",
+        "mos_hv": "mos_ff",
+        "hbt": "hbt_typ",
+        "res": "res_typ",
+        "cap": "cap_typ",
+        "dio": "dio_tt",
+        "moscap": "moscap_tt"
+      },
+      "parameters": {
+        "temp": 27
+      }
+    },
+    {
+      "name": "sf",
+      "sections": {
+        "mos_lv": "mos_sf",
+        "mos_hv": "mos_sf",
+        "hbt": "hbt_typ",
+        "res": "res_typ",
+        "cap": "cap_typ",
+        "dio": "dio_tt",
+        "moscap": "moscap_tt"
+      },
+      "parameters": {
+        "temp": 27
+      }
+    },
+    {
+      "name": "fs",
+      "sections": {
+        "mos_lv": "mos_fs",
+        "mos_hv": "mos_fs",
+        "hbt": "hbt_typ",
+        "res": "res_typ",
+        "cap": "cap_typ",
+        "dio": "dio_tt",
+        "moscap": "moscap_tt"
+      },
+      "parameters": {
+        "temp": 27
+      }
+    },
+    {
+      "name": "mc",
+      "sections": {
+        "mos_lv": "mos_tt_stat",
+        "mos_hv": "mos_tt_stat",
+        "hbt": "hbt_typ_stat",
+        "res": "res_stat",
+        "cap": "cap_typ_stat",
+        "dio": "dio_tt_stat",
+        "moscap": "moscap_tt_stat"
+      },
+      "parameters": {
+        "temp": 27
+      }
+    },
+    {
+      "name": "mc_mismatch",
+      "sections": {
+        "mos_lv": "mos_tt_mismatch",
+        "mos_hv": "mos_tt_mismatch",
+        "hbt": "hbt_typ_mismatch",
+        "res": "res_typ_mismatch",
+        "cap": "cap_typ_mismatch",
+        "dio": "dio_tt",
+        "moscap": "moscap_tt_mismatch"
+      },
+      "parameters": {
+        "temp": 27
+      }
+    }
+  ],
+  "tests": []
+}

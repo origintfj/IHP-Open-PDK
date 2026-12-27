@@ -1,0 +1,12 @@
+#!/bin/sh
+# Makes ihp-sg13g2.json, beside this script, again from the PDK's own files:
+# KLayout's for the layers, how they are drawn and the grid, and magic's for
+# the contact and via cut rules. Run it when they change, with cid on PATH.
+set -e
+folder=$(cd "$(dirname "$0")" && pwd)
+tech=$folder/..
+new=$(mktemp -d)
+trap 'rm -r "$new"' EXIT
+cid -n -q -m cid.layout.magic "$tech/magic/ihp-sg13g2.tech" > "$new/magic.json"
+cid -n -q -m cid.layout.lyp "$tech/klayout/tech/sg13g2.lyt" ihp-sg13g2 "$new/magic.json" > "$new/ihp-sg13g2.json"
+cat "$new/ihp-sg13g2.json" > "$folder/ihp-sg13g2.json"
