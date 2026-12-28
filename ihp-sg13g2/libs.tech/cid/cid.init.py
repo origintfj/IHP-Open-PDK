@@ -4,6 +4,7 @@
 #     runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
 
 import os
+import sys
 
 import cid
 
@@ -14,3 +15,8 @@ cid.technology.load(os.path.join(folder, "ihp-sg13g2.json"))
 
 # What a new inspector setup starts from: the PDK's models and corners.
 cid.inspector.template = os.path.join(folder, "cid.inspector.template.json")
+
+# The PDK's own library: its devices, parametric cells, which share the code
+# in python.
+sys.path.append(os.path.join(folder, "python"))
+cid.libraries.load(os.path.join(folder, "libraries.json"))
