@@ -3,6 +3,9 @@ sg13_lv_nmos, sg13_lv_pmos, sg13_hv_nmos and sg13_hv_pmos.
 
   draw(c, w, l, ng, gate_contacts, gate_strap, pmos=False, hv=False)
 
+and their parameters' kinds: WIDTH, gate_length(least), FINGERS,
+GATE_CONTACTS and GATE_STRAP.
+
 Gates run up the page, side by side, on one strip of diffusion that
 starts at (0, 0), with a column of contacts and Metal1 at each end and
 between gates: drain first, then source, and so on. A diffusion or gate
@@ -10,7 +13,7 @@ narrower than a contact's pad widens to one at its contacts, which move
 out to keep their distance.
 """
 
-from cid.layout import um
+from cid.layout import boolean, choice, integer, length, um
 
 # IHP's rules (SG13G2_os_layout_rules.pdf), by its names for them.
 CONTACT = um(0.16)                      # Cnt.a
@@ -26,6 +29,16 @@ IMPLANT = um(0.18)                      # pSD.c: pSD round P+ Activ
 THICK = um(0.27)                        # TGO.a: ThickGateOx round Activ
 THICK_GATE = um(0.355)                  # TGO.c, 0.34 round a gate, and TGO.f, 0.86 high at w 0.15
 PAD = CONTACT + 2 * SURROUND            # a contact's Activ or GatPoly
+
+WIDTH = length(min=um(0.15), label="Total width", help="w: of all the fingers")
+FINGERS = integer(min=1, label="Fingers", help="ng: the gates the width is divided among")
+GATE_CONTACTS = choice("both", "top", "bottom", "none", label="Gate contacts",
+                       help="gate_contacts: which ends of each gate have them")
+GATE_STRAP = boolean(label="Gates joined", help="gate_strap: Metal1 joins the gates at their contacts")
+
+
+def gate_length(least):
+    return length(min=least, label="Gate length", help="l")
 
 
 def _row(c, x1, y1, x2, y2):
@@ -47,10 +60,10 @@ def _row(c, x1, y1, x2, y2):
 def draw(c, w, l, ng, gate_contacts, gate_strap, pmos=False, hv=False):
     grid = c.technology["grid"]
     if w % (ng * grid):
-        raise ValueError(f"w: {w} pm in {ng} fingers is not on the {grid} pm grid")
+        raise ValueError(f"w: {w / 10**6:g} µm in {ng} fingers is not on the {grid / 10**6:g} µm grid")
     w //= ng                            # each finger's
     if w < um(0.15):
-        raise ValueError(f"w: a finger is {w} pm wide, less than 0.15 µm")
+        raise ValueError(f"w: a finger is {w / 10**6:g} µm wide, less than 0.15 µm")
 
     # Across: columns of contacts and gates, by turns.
     narrow, short = w < PAD, l < PAD
