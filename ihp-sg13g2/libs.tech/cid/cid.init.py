@@ -1,7 +1,5 @@
-# The PDK's start-up file for cid. A project's cid.init.py runs it:
-#
-#     import os, runpy
-#     runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
+# The PDK's start-up file for cid. A project's cid.init.py runs it; it starts
+# as a copy of cid.init.template.py, beside this file.
 
 import os
 
