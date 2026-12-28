@@ -20,3 +20,7 @@ cid.inspector.template = os.path.join(folder, "cid.inspector.template.json")
 # in python.
 sys.path.append(os.path.join(folder, "python"))
 cid.libraries.load(os.path.join(folder, "libraries.json"))
+
+# Its vias, which the technology names: placed by Draw > Via, so not listed
+# with the libraries to choose from.
+cid.libraries.load(os.path.join(folder, "vias.json"))

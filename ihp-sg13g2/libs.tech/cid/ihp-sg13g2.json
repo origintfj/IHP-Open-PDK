@@ -453,4 +453,5 @@
    {"layer": "TopVia1", "size": 0.42, "spacing": 0.42, "border": 0.1, "large": null},
    {"layer": "Vmim", "size": 0.42, "spacing": 0.84, "border": 0.36, "large": null},
    {"layer": "TopVia2", "size": 0.9, "spacing": 1.06, "border": 0.5, "large": null}
- ]}
+ ],
+ "via": {"library": "sg13g2_vias", "cell": "via"}}
