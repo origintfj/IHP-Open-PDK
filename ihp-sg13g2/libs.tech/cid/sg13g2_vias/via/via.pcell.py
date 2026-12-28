@@ -30,7 +30,7 @@ def _spacing(rule, rows, cols):
     return large["spacing"] if large and least >= large["from"] else rule["spacing"]
 
 
-@pcell
+@pcell(kind="via")
 def draw(c, bottom: choice("Activ", "GatPoly", *METALS[:-1], label="Bottom layer") = "Metal1",
          top: choice(*METALS, label="Top layer") = "Metal2",
          rows: integer(min=1, label="Rows", help="Of cuts, in each layer of them") = 1,
