@@ -14,18 +14,12 @@ out to keep their distance.
 """
 
 from cid.layout import boolean, choice, integer, length, um
+from sg13g2_parts import (CONTACT, CONTACT_ACTIV, CONTACT_GATE, IMPLANT, METAL_END, METAL_SPACE, SURROUND, WELL,
+                          contacts, grown, rect)
 
 # IHP's rules (SG13G2_os_layout_rules.pdf), by its names for them.
-CONTACT = um(0.16)                      # Cnt.a
-CONTACT_SPACE = um(0.18)                # Cnt.b
-SURROUND = um(0.07)                     # Cnt.c, Cnt.d: Activ, GatPoly round a contact
-CONTACT_GATE = um(0.11)                 # Cnt.f: a diffusion's contact to a gate
-CONTACT_ACTIV = um(0.14)                # Cnt.e: a gate's contact to Activ
 POLY_ACTIV = um(0.07)                   # Gat.d
 GATE_END = um(0.18)                     # Gat.c: a gate past Activ
-METAL_SPACE = um(0.18)                  # M1.b
-METAL_END = um(0.05)                    # M1.c1: Metal1 past a contact, on two sides
-IMPLANT = um(0.18)                      # pSD.c: pSD round P+ Activ
 THICK = um(0.27)                        # TGO.a: ThickGateOx round Activ
 THICK_GATE = um(0.355)                  # TGO.c, 0.34 round a gate, and TGO.f, 0.86 high at w 0.15
 PAD = CONTACT + 2 * SURROUND            # a contact's Activ or GatPoly
@@ -39,22 +33,6 @@ GATE_STRAP = boolean(label="Gates joined", help="gate_strap: Metal1 joins the ga
 
 def gate_length(least):
     return length(min=least, label="Gate length", help="l")
-
-
-def _row(c, x1, y1, x2, y2):
-    """A row or column of contacts, as many as fit, in the middle of the
-    box, one contact wide or high."""
-    grid = c.technology["grid"]
-    pitch = CONTACT + CONTACT_SPACE
-
-    def starts(a, b):
-        n = (b - a + CONTACT_SPACE) // pitch
-        first = a + (b - a - (n * pitch - CONTACT_SPACE)) // 2 // grid * grid
-        return [first + i * pitch for i in range(n)]
-
-    for x in starts(x1, x2):
-        for y in starts(y1, y2):
-            c.rect("Cont", (x, y), (x + CONTACT, y + CONTACT))
 
 
 def draw(c, w, l, ng, gate_contacts, gate_strap, pmos=False, hv=False):
@@ -88,7 +66,7 @@ def draw(c, w, l, ng, gate_contacts, gate_strap, pmos=False, hv=False):
         if narrow:
             c.rect("Activ", (x - SURROUND, low), (x + CONTACT + SURROUND, high))
         y1, y2 = low + SURROUND, high - SURROUND
-        _row(c, x, y1, x + CONTACT, y2)
+        contacts(c, (x, y1, x + CONTACT, y2))
         c.rect("Metal1", (x - METAL_END, y1), (x + CONTACT + METAL_END, y2))
 
     for x in gates:
@@ -99,18 +77,16 @@ def draw(c, w, l, ng, gate_contacts, gate_strap, pmos=False, hv=False):
         for x, across in row:
             if short:
                 c.rect("GatPoly", (x - SURROUND, y - SURROUND), (x + across + SURROUND, y + CONTACT + SURROUND))
-            _row(c, x, y, x + across, y + CONTACT)
+            contacts(c, (x, y, x + across, y + CONTACT))
             c.rect("Metal1", (x - METAL_END, y), (x + across + METAL_END, y + CONTACT))
         if gate_strap and ng > 1:
             c.rect("Metal1", (row[0][0] - METAL_END, y), (row[-1][0] + row[-1][1] + METAL_END, y + CONTACT))
 
-    def around(layer, x1, y1, x2, y2, by):
-        c.rect(layer, (x1 - by, y1 - by), (x2 + by, y2 + by))
-
     if pmos:
-        around("NWell", 0, low, width, high, um(0.62) if hv else um(0.31))      # NW.c1, NW.c
-        around("pSD", 0, low, width, high, IMPLANT)
-        around("pSD", gates[0], 0, gates[-1] + l, w, um(0.40) if hv else um(0.30))      # pSD.i1, pSD.i
+        activ = 0, low, width, high
+        rect(c, "NWell", grown(activ, um(0.62) if hv else WELL))                        # NW.c1
+        rect(c, "pSD", grown(activ, IMPLANT))
+        rect(c, "pSD", grown((gates[0], 0, gates[-1] + l, w), um(0.40) if hv else um(0.30)))    # pSD.i1, pSD.i
     if hv:
         c.rect("ThickGateOx", (-THICK, min(low - THICK, -THICK_GATE)),
                (width + THICK, max(high + THICK, w + THICK_GATE)))

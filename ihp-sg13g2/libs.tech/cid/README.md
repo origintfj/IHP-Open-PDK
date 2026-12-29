@@ -26,23 +26,50 @@ runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
 
 ## Devices
 
-`sg13_lv_nmos`, `sg13_lv_pmos`, `sg13_hv_nmos` and `sg13_hv_pmos` so far:
+Parametric cells, each named as its model is, and its parameters as
+the model's are; lengths are in picometres, as `um()` makes them:
 
 ```python
 cell.pcell("sg13g2_pr", "sg13_lv_nmos", w=um(4), l=um(0.13), ng=4)
 ```
 
-| Parameter | |
+| Cell | Parameters |
 | --- | --- |
-| `w`, `l` | the width in all, as the model takes it, and the length |
-| `ng` | how many fingers `w` is in |
-| `gate_contacts` | `"both"` ends of each gate, `"top"`, `"bottom"` or `"none"` |
-| `gate_strap` | whether Metal1 joins the gates at their contacts |
+| `sg13_lv_nmos`, `sg13_lv_pmos`, `sg13_hv_nmos`, `sg13_hv_pmos` | `w` in all, `l`, `ng` fingers; `gate_contacts` at `"both"` ends of each gate, `"top"`, `"bottom"` or `"none"`; `gate_strap`, whether Metal1 joins the gates there |
+| `rsil`, `rppd`, `rhigh` | `w`, `l` of each stripe on average, `b` bends, `ps` between stripes |
+| `cap_cmim`, `sg13_moscap_n`, `sg13_moscap_p` | `w`, `l` |
+| `sg13_hv_svaricap` | `w` 3.74 or 9.74 µm, `l` 0.3 or 0.8 µm, `nx` pairs of gates |
+| `npn13G2` | `nx` emitters |
+| `npn13G2l`, `npn13G2v` | `nx` emitters, `le` long |
+| `pnpMPA` | `w`, `l` of the emitter |
+| `dantenna`, `dpantenna` | `w`, `l` |
+| `schottky_nbl1` | `nx` by `ny` anodes |
+| `ntap1`, `ptap1` | `w`, `l`: the N well's contact and the substrate's |
+| `isolbox` | `w`, `l`, `ring_width` 1.05 or 1.5 µm, `ring_contacts` |
 
-They have contacts and Metal1, and no vias, guard rings, substrate or
-well ties. A drain or source of a narrow transistor has less Metal1 than
-its least area (M1.d) until it is wired. Change `python/` and cid must be
-started again; a cell's own file is read again by itself.
+They are drawn as the PDK's KLayout cells are, and were compared with
+them, layer by layer. Both of the PDK's DRC decks, the main one and the
+extra rules, find nothing wrong within one, but for LU.b in `dantenna`,
+which wants a substrate contact near it, and its LVS deck finds the same
+device in each. They differ in this:
+
+- Contacts are in the middle of what they fill, so there may be a few more
+  or fewer.
+- The ends of a resistor of two bends or more are always past its bends,
+  the stripes between shorter for it.
+- `dantenna` and `dpantenna` have Metal1 past their contacts' ends, as
+  M1.c1 asks.
+- `isolbox`'s contacts and Metal1 are in the middle of its ring.
+- They have no pins, and labels only where DRC or LVS knows a device by one.
+
+The MOS transistors have contacts and Metal1, and no vias, guard rings,
+substrate or well ties. A drain or source of a narrow one has less Metal1
+than its least area (M1.d) until it is wired. Change `python/` and cid must
+be started again; a cell's own file is read again by itself.
+
+Of the PDK's KLayout cells, there are not yet: the RF transistors and
+MIM capacitor, the MOM capacitors, the inductors, the ESD devices, the guard
+ring, the bond pad, the seal ring and the chip's text.
 
 ## Standard and I/O cells
 
