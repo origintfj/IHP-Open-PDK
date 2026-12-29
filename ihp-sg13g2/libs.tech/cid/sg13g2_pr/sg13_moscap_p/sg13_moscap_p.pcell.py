@@ -1,8 +1,3 @@
-from cid.layout import pcell, um
-from sg13g2_moscap import LENGTH, WIDTH, draw as moscap
+from ihp_pcells import device
 
-
-@pcell
-def draw(c, w: WIDTH = um(1), l: LENGTH = um(1)):
-    """The MOS capacitor of a gate, w by l, over P+ diffusion and its N well."""
-    moscap(c, w, l, pmos=True)
+cell = device("moscap_p")

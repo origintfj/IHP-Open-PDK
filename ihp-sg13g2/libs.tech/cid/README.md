@@ -17,59 +17,57 @@ runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
 | `make-technology` | makes `ihp-sg13g2.json` again from the PDK's KLayout and magic files |
 | `cid.inspector.template.json` | what a new inspector setup starts from: the models and corners, for ngspice and Xyce |
 | `libraries.json` | the PDK's libraries, loaded as well as the project's own |
-| `sg13g2_pr/` | one of them: devices as parametric cells, named as their models are |
+| `sg13g2_pr/` | one of them: IHP's devices, as parametric cells |
 | `sg13g2_stdcell/`, `sg13g2_io/` | the others: the standard cells and the I/O cells, layouts made from the PDK's GDS |
 | `make-libraries` | makes those two again |
 | `vias.json` | its via library, loaded too but not listed to choose from |
 | `sg13g2_vias/` | that library: `via`, which the technology names as its via |
-| `python/` | the code those cells share |
+| `python/` | what runs IHP's code for `sg13g2_pr/`'s cells |
 
 ## Devices
 
-Parametric cells, each named as its model is, and its parameters as
-the model's are; lengths are in picometres, as `um()` makes them:
+IHP's own parametric cells, every one KLayout has, named here as the models
+are where there is one:
 
 ```python
-cell.pcell("sg13g2_pr", "sg13_lv_nmos", w=um(4), l=um(0.13), ng=4)
+cell.pcell("sg13g2_pr", "sg13_lv_nmos", w=um(4), l=um(0.13), ng="4")
 ```
 
-| Cell | Parameters |
+| Cells | |
 | --- | --- |
-| `sg13_lv_nmos`, `sg13_lv_pmos`, `sg13_hv_nmos`, `sg13_hv_pmos` | `w` in all, `l`, `ng` fingers; `gate_contacts` at `"both"` ends of each gate, `"top"`, `"bottom"` or `"none"`; `gate_strap`, whether Metal1 joins the gates there |
-| `rsil`, `rppd`, `rhigh` | `w`, `l` of each stripe on average, `b` bends, `ps` between stripes |
-| `cap_cmim`, `sg13_moscap_n`, `sg13_moscap_p` | `w`, `l` |
-| `sg13_hv_svaricap` | `w` 3.74 or 9.74 µm, `l` 0.3 or 0.8 µm, `nx` pairs of gates |
-| `npn13G2` | `nx` emitters |
-| `npn13G2l`, `npn13G2v` | `nx` emitters, `le` long |
-| `pnpMPA` | `w`, `l` of the emitter |
-| `dantenna`, `dpantenna` | `w`, `l` |
-| `schottky_nbl1` | `nx` by `ny` anodes |
-| `ntap1`, `ptap1` | `w`, `l`: the N well's contact and the substrate's |
-| `isolbox` | `w`, `l`, `ring_width` 1.05 or 1.5 µm, `ring_contacts` |
+| `sg13_lv_nmos`, `sg13_lv_pmos`, `sg13_hv_nmos`, `sg13_hv_pmos` | MOS transistors |
+| `rfnmos`, `rfpmos`, `rfnmosHV`, `rfpmosHV` | those for RF, wired and with a guard ring |
+| `npn13G2`, `npn13G2l`, `npn13G2v`, `pnpMPA` | bipolar transistors |
+| `rsil`, `rppd`, `rhigh` | resistors |
+| `cap_cmim`, `cap_rfcmim`, `cap_cmomi`, `cap_cmomf` | MIM and MOM capacitors |
+| `sg13_moscap_n`, `sg13_moscap_p`, `sg13_hv_svaricap` | MOS capacitors and varactor |
+| `inductor2`, `inductor3` | inductors |
+| `dantenna`, `dpantenna`, `schottky_nbl1`, `esd` | diodes and ESD devices |
+| `ntap1`, `ptap1`, `guard_ring`, `isolbox` | well and substrate contacts, rings, the isolated well |
+| `via_stack`, `bondpad`, `sealring`, `chipText`, `NoFillerStack` | the rest |
 
-They are drawn as the PDK's KLayout cells are, and were compared with
-them, layer by layer. Both of the PDK's DRC decks, the main one and the
-extra rules, find nothing wrong within one, but for LU.b in `dantenna`,
-which wants a substrate contact near it, and its LVS deck finds the same
-device in each. They differ in this:
+The code that draws them is the PDK's own, in
+`libs.tech/klayout/python/sg13g2_pycell_lib`, run as it is: a change to it
+there is a change here. `python/cni` is the API it is written in, as much of
+it as it needs. The layouts are KLayout's shape for shape: 924 of them, each
+parameter of each device over its range, were compared, and only the text
+differs, below.
 
-- Contacts are in the middle of what they fill, so there may be a few more
-  or fewer.
-- The ends of a resistor of two bends or more are always past its bends,
-  the stripes between shorter for it.
-- `dantenna` and `dpantenna` have Metal1 past their contacts' ends, as
-  M1.c1 asks.
-- `isolbox`'s contacts and Metal1 are in the middle of its ring.
-- They have no pins, and labels only where DRC or LVS knows a device by one.
+A cell's parameters are IHP's, by their names. Lengths are in picometres, as
+`um()` makes them; what is text there, such as `ng` and `b`, is text here.
 
-The MOS transistors have contacts and Metal1, and no vias, guard rings,
-substrate or well ties. A drain or source of a narrow one has less Metal1
-than its least area (M1.d) until it is wired. Change `python/` and cid must
-be started again; a cell's own file is read again by itself.
+- **Nothing changes a parameter by itself.** KLayout corrects some before it
+  draws, by the PDK's Tcl callbacks: a resistor's length worked out again
+  from its resistance, an inductor's diameter raised to its least. Here what
+  is asked for is drawn, or refused where IHP's code refuses it.
+- **An inductor's `blockqrc` and `subE` are off if they are off.** KLayout's
+  callbacks turn both on whatever they are given, so its inductors always
+  have those layers.
+- **A label is one line:** the inductors' and the seal ring's, of several in
+  KLayout, have a space for each new line. No mask has them.
 
-Of the PDK's KLayout cells, there are not yet: the RF transistors and
-MIM capacitor, the MOM capacitors, the inductors, the ESD devices, the guard
-ring, the bond pad, the seal ring and the chip's text.
+Change `python/`, or IHP's code, and cid must be started again; a cell's own
+file is read again by itself.
 
 ## Standard and I/O cells
 
