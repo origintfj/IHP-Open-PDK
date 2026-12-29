@@ -1,0 +1,12 @@
+#!/bin/sh
+# Makes sg13g2_stdcell and sg13g2_io, beside this script, again from the
+# PDK's GDS of its standard cells and I/O cells: a layout for each cell. Run it
+# when they change, with a cid module loaded whose checkout has scripts/,
+# where the converter is.
+set -e
+folder=$(cd "$(dirname "$0")" && pwd)
+for library in sg13g2_stdcell sg13g2_io; do
+    rm -rf "${folder:?}/$library"
+    cid -n -q "$CID_HOME/scripts/gds.py" "$folder/../../libs.ref/$library/gds/$library.gds" \
+        "$folder/ihp-sg13g2.json" "$folder/libraries.json" "$library"
+done

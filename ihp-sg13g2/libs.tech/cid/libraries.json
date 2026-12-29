@@ -1,2 +1,4 @@
 {"format": "cid-libraries",
- "libraries": {"sg13g2_pr": "sg13g2_pr"}}
+ "libraries": {"sg13g2_pr": "sg13g2_pr",
+               "sg13g2_stdcell": "sg13g2_stdcell",
+               "sg13g2_io": "sg13g2_io"}}
