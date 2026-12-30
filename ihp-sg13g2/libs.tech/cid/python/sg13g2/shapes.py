@@ -1,7 +1,7 @@
 """Rows of cuts, and the other shapes that the devices are made of. A box is
 (x1, y1, x2, y2)."""
 
-from .rules import GRID, Cnt_a, Cnt_b
+from .rules import GRID, M1_c1, Cnt_a, Cnt_b
 
 
 def grid(v):
@@ -49,6 +49,13 @@ def cuts(c, layer, box, size=Cnt_a, space=Cnt_b):
     for x in spread(x1, x2, size, space):
         for y in spread(y1, y2, size, space):
             c.rect(layer, (x, y), (x + size, y + size))
+
+
+def contacts(c, box, beside=M1_c1, up=None):
+    """Metal1 and the contacts in it, so far in from its edges, or this far
+    across and so far up and down."""
+    rect(c, "Metal1", box)
+    cuts(c, "Cont", grown(box, -beside, None if up is None else -up))
 
 
 def ring(c, layer, outer, width):
