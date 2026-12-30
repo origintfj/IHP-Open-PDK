@@ -65,7 +65,9 @@ def _pads(rules, bottom, top, rows, cols, least):
 def fit(technology, width, height, *, bottom, top):
     """The most cuts whose pads are no larger than width by height, but at
     least one; and pads of the least area only if they are larger anyway: in
-    a wire at each end, those need none."""
+    a wire at each end, those need none. Where so many must be further
+    apart, and fewer are left that need not be, a few more might fit nearer
+    together: it does not look for those."""
     rules, cuts = _rules(technology), [CUTS[metal] for metal in _joined(bottom, top)]
 
     def most(length):
