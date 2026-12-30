@@ -1,7 +1,7 @@
 """Rows of cuts, and the other shapes that the devices are made of. A box is
 (x1, y1, x2, y2)."""
 
-from .rules import GRID, M1_c1, Cnt_a, Cnt_b
+from .rules import GRID, M1_c1, Cnt_a, Cnt_b, Cnt_b1, Cnt_b1_nr, Cnt_c
 
 
 def grid(v):
@@ -56,6 +56,19 @@ def contacts(c, box, beside=M1_c1, up=None):
     across and so far up and down."""
     rect(c, "Metal1", box)
     cuts(c, "Cont", grown(box, -beside, None if up is None else -up))
+
+
+def array(c, box):
+    """As many contacts as fit on Activ, in its middle, and the box they fill."""
+    x1, y1, x2, y2 = grown(box, -Cnt_c)
+    space = Cnt_b
+    if min(len(row(x1, x2, Cnt_a, space)), len(row(y1, y2, Cnt_a, space))) >= Cnt_b1_nr:
+        space = Cnt_b1
+    xs, ys = row(x1, x2, Cnt_a, space), row(y1, y2, Cnt_a, space)
+    for x in xs:
+        for y in ys:
+            c.rect("Cont", (x, y), (x + Cnt_a, y + Cnt_a))
+    return xs[0], ys[0], xs[-1] + Cnt_a, ys[-1] + Cnt_a
 
 
 def ring(c, layer, outer, width):
