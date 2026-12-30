@@ -31,6 +31,7 @@ Cnt_d = um(0.07)            # GatPoly past Cont
 Cnt_e = um(0.14)            # Cont on GatPoly to Activ
 Cnt_f = um(0.11)            # Cont on Activ to GatPoly
 M1_a = um(0.16)             # Metal1's width
+M1_b = um(0.18)             # and to Metal1
 M1_c = 0                    # Metal1 past Cont
 M1_c1 = um(0.05)            # and that at the end of a line
 M1_e = um(0.22)             # Metal1 to a wide line of it

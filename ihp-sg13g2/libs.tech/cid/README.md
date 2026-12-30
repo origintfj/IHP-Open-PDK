@@ -59,6 +59,10 @@ $PDK_ROOT/$PDK/libs.tech/cid/compare-ihp rsil rppd        # or these
 It draws the 517 layouts in `compare/jobs.json` both ways, each parameter of
 each device over its range, and KLayout compares them layer by layer.
 
+The four MOS transistors can have contacts to their gates, which IHP's have
+not: `gate_contacts` is `"none"`, `"top"`, `"bottom"` or `"both"`, the ends of
+each gate that have them, and `gate_strap` whether Metal1 joins the gates there.
+
 A cell's parameters have IHP's names. Lengths are in picometres, as `um()`
 makes them, numbers are numbers and yes or no is `True` or `False`, where
 IHP has text for some. Those that only show something worked out, such as a
@@ -78,6 +82,8 @@ On purpose, as IHP's are wrong there:
 - **`rppd`, `rhigh`:** where bends are pushed together (`ps` small), every
   segment of several has the length asked for and its notches filled, where
   IHP has only the first right.
+- **MOS transistors:** a finger under 0.3 µm wide of an odd number of grid
+  steps has its source and drain contacts, where IHP's has none.
 - **`rppd`, `rhigh`** with an odd number of bends, several in series or in
   parallel: the links join one's minus to the next's plus, or the pluses in
   Metal1 and the minuses in Metal2, where IHP's cross the other end's
@@ -96,8 +102,6 @@ sizes under the least that a device's form gives.
 
 Drawn as IHP's, though doubtful:
 
-- A MOS finger under 0.3 µm wide of an odd number of grid steps has no
-  source or drain contacts.
 - `cap_cmomf`: next to the PLUS side the first finger is PLUS too on metals
   with upright fingers.
 
