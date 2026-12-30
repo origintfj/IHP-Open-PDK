@@ -22,8 +22,8 @@ def draw(c, w: length(min=um(1.14), label="Width", help="w") = um(6.99),
     rect(c, "MIM", plate)
     rect(c, "Metal5", grown(plate, Mim_c))
     rect(c, "TopMetal1", (x1, y1, x2, y2))
-    for text in f"c={capacitance(w, l)}", "cmim":
-        c.label("TEXT", text, middle(plate))
+    for text, anchor in (f"c={capacitance(w, l)}", "s"), ("cmim", "n"):
+        c.text("TEXT", text, middle(plate), min(w, l) // 10, anchor, "R90")
     rings.around(c, guardRingType, guardRingDistance)
 
 

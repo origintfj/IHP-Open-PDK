@@ -1,7 +1,7 @@
 #!/bin/sh
 # Compares sg13g2_pr's devices with IHP's own parametric cells, drawn by
 # KLayout: every layout in compare/jobs.json, layer by layer, by the area
-# covered, and the labels. Run it after a change to a device, or when IHP's
+# covered, and the texts. Run it after a change to a device, or when IHP's
 # change, with a cid module loaded and klayout in the path. It says what
 # differs, and fails if anything does. Given names of cells, only those. What
 # it writes meanwhile is in the current folder, where KLayout can read it from

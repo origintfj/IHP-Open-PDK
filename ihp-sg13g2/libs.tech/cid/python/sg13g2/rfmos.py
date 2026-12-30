@@ -49,7 +49,7 @@ def rfmos(c, name, w, l, ng, rows, metal2, gate_ring, guard, *, least, hv=False)
                     cuts(c, layer, (metal[0] + M1_c1, low, metal[2] - M1_c1, low + size), size, space)
         if i < 2:
             rect(c, ("Metal1", "pin"), metal)
-            c.label("TEXT", "SD"[i], ((x1 + x2) // 2, y + end // 2))
+            c.text("TEXT", "SD"[i], ((x1 + x2) // 2, y + end // 2), GATE)
 
     for i in range(ng):
         y = y1 + end + i * pitch
@@ -62,7 +62,7 @@ def rfmos(c, name, w, l, ng, rows, metal2, gate_ring, guard, *, least, hv=False)
         cuts(c, "Cont", grown(metal, um(-0.02), -M1_c1), space=via_space)
         if x < x1:
             rect(c, ("Metal1", "pin"), metal)
-            c.label("TEXT", "G", middle(metal))
+            c.text("TEXT", "G", middle(metal), GATE)
     gates = grown((x1, y1, x2, y2), reach + GATE, GATE_GAP + GATE)
     if gate_ring:
         ring(c, "Metal1", gates, GATE)
@@ -77,13 +77,13 @@ def rfmos(c, name, w, l, ng, rows, metal2, gate_ring, guard, *, least, hv=False)
             cuts(c, "Cont", grown(side, um(-0.08)))
         tie = left, bottom + um(0.08), right, bottom + um(0.24)
         rect(c, ("Metal1", "pin"), tie)
-        c.label("TEXT", "TIE", middle(tie))
+        c.text("TEXT", "TIE", middle(tie), GUARD // 2)
     for x, sides in (left, ["Yes"]), (right - GUARD, ["Yes", "U"]):
         if guard in sides:
             side = x, bottom + GUARD, x + GUARD, top - GUARD
             rect(c, "Metal1", side)
             cuts(c, "Cont", grown(side, um(-0.08), um(-0.11)))
-    c.label("TEXT", name, ((left + right) // 2, top - GUARD // 2))
+    c.text("TEXT", name, ((left + right) // 2, top - GUARD // 2), um(0.24))
 
     if p:
         rect(c, "pSD", grown(outer, um(-0.5), um(-0.6)))

@@ -62,13 +62,13 @@ def strip(c, kind, centreline, name=None):
         draw("nBuLay", past)
         if centreline[0] == centreline[-1]:
             c.polygon("NWell", centreline[:-1])
-        c.label("NWell", "well", name or side)
-        c.label("TEXT", "well", side)
+        c.text("NWell", "well", name or side, Cnt_a)
+        c.text("TEXT", "well", side, Cnt_a)
     else:
         draw("Substrate", pSD_c1)
         draw("pSD", pSD_c1)
-        c.label("Substrate", "sub!", side)
-        c.label("TEXT", "sub!", side)
+        c.text("Substrate", "sub!", side, Cnt_a)
+        c.text("TEXT", "sub!", side, Cnt_a)
 
 
 def _segments(centreline):

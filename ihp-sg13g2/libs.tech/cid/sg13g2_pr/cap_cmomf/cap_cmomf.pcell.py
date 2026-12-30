@@ -71,7 +71,7 @@ def draw(c, w: mom.WIDTH = um(5), l: mom.LENGTH = um(5), mmin: mom.BOTTOM = 1, m
 
     mom.mark(c, "momf", (0, 0, l, w), subblock)
     density = (0.372 if mmin == 1 else 0.305) + 0.305 * len(vias)               # fF/um2
-    c.label("TEXT", f"cap_cmomf C={density * (l / um(1)) * (w / um(1)):.3f}fF", (0, -um(0.5)))
+    c.text("TEXT", f"cap_cmomf C={density * (l / um(1)) * (w / um(1)):.3f}fF", (0, -um(0.5)), um(0.25), "w")
 
 
 def _vias(c, layer, x1, y1, x2, y2):

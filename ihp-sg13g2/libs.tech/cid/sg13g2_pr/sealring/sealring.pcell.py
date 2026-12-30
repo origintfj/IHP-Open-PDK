@@ -24,8 +24,8 @@ def draw(c, l: length(min=um(150), max=um(25000), label="Length", help="l: acros
         _ring(c, layer, grown(chip, -edgeBox - VIA), SIZE[layer])
 
     _, _, x, y = (v / um(1) for v in chip)
-    c.label("TEXT", f"Device registration size: x={x:.1f} um ; y={y:.1f} um Calculated area: {x * y / 1e6:.1e} sq mm",
-            (um(5), um(5)))
+    c.text("TEXT", f"Device registration size: x={x:.1f} um ; y={y:.1f} um Calculated area: {x * y / 1e6:.1e} sq mm",
+           (um(5), um(5)), um(5), "sw")
 
 
 def _ring(c, layer, outer, width):

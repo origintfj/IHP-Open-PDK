@@ -23,8 +23,8 @@ def tie(c, box, name, layer):
     metal = array(c, box)
     rect(c, "Metal1", grown(metal, 0, M1_c1))
     x = middle(box)[0]
-    c.label("TEXT", name, (x, um(0.01)))
-    c.label(layer, name, (x, um(0.01)))
+    for on in "TEXT", layer:
+        c.text(on, name, (x, um(0.01)), um(0.15))
     return metal
 
 
@@ -33,4 +33,4 @@ def antenna(c, box, name, recognition):
     rect(c, "Metal1", array(c, box))
     if recognition:
         rect(c, ("Recog", "diode"), grown(box, um(0.02)))
-    c.label("TEXT", name, middle(box))
+    c.text("TEXT", name, middle(box), um(0.2))

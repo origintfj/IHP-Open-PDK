@@ -14,4 +14,4 @@ def draw(c, le: length(min=um(1), max=um(5), label="Emitter length", help="le") 
         for side in -1, 1:
             npn.contacts(c, x + side * um(0.44), le)
             npn.contacts(c, x + side * um(0.99), le)
-    c.label("TEXT", f"Ae={Nx}*{le / um(1):.2f}*0.12", (um(1.5), um(1)))
+    c.text("TEXT", f"Ae={Nx}*{le / um(1):.2f}*0.12", (um(1.5), um(1)), um(0.35), "sw", "R90")

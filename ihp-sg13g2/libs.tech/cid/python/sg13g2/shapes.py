@@ -20,7 +20,7 @@ def grown(box, by, up=None):
 
 
 def middle(box):
-    """The middle of the box, for a label: to 1 nm, as GDS has it."""
+    """The middle of the box, for a text: to 1 nm, as GDS has it."""
     x1, y1, x2, y2 = box
     return tuple((a + b) // 2 // um(0.001) * um(0.001) for a, b in ((x1, x2), (y1, y2)))
 
@@ -87,7 +87,7 @@ def between(c, layer, outside, inside):
 def heat(c, layer, box, device):
     """Where a device gives off heat, HeatTrans or HeatRes, and its name there."""
     rect(c, layer, box)
-    c.label(layer, device, middle(box))
+    c.text(layer, device, middle(box), um(0.001))
 
 
 def value(v):

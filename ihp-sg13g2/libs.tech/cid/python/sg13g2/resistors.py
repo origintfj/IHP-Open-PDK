@@ -148,7 +148,7 @@ def resistor(c, name, w, l, bends, ps, n, connection, spacing, *, implants, insi
 
     segments(c, draw, n, stripes * (w + ps) - ps, connection, spacing, beside=bends % 2 == 1)
     r = resistance(l * stripes, w, bends, ps, **ohms)
-    c.label("TEXT", f"{name} r={r:.3f}", (w // 2, straight // 2))
+    _text(c, f"{name} r={r:.3f}", w, straight)
 
 
 def silicided(c, w, l, n, connection, spacing):
@@ -163,4 +163,9 @@ def silicided(c, w, l, n, connection, spacing):
 
     segments(c, draw, n, w, connection, spacing)
     r = resistance(l, w, 0, 0, sheet=7.0, wider=um(0.01), ends=4.5)
-    c.label("TEXT", f"rsil r={value(r)}", (w // 2, l // 2))
+    _text(c, f"rsil r={value(r)}", w, l)
+
+
+def _text(c, text, w, l):
+    """The name and resistance in the middle of the first stripe, along it."""
+    c.text("TEXT", text, (w // 2, l // 2), um(0.1), orient="R0" if w > l else "R90")

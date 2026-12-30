@@ -63,4 +63,4 @@ def moscap(c, w, l, p):
         cuts(c, "Cont", (tie, side[0], tie + Cnt_a, side[1]))
         rect(c, "Metal1", (min(activ, tie) - M1_c1, low - M1_c1, max(activ, tie) + Cnt_a + M1_c1, high + M1_c1))
         c.rect("Metal1", (tie - M1_c1, min(low - M1_c1, bottom + IN)), (tie + Cnt_a + M1_c1, max(high + M1_c1, top - IN)))
-    c.label("TEXT", "moscap_p" if p else "moscap_n", middle(gate))
+    c.text("TEXT", "moscap_p" if p else "moscap_n", middle(gate), um(0.1))

@@ -3,8 +3,9 @@
   klayout -b -n sg13g2 -r compare.py -rd shapes=SHAPES
 
 A layer is the same if both cover the same area, in however many shapes, and
-have the same labels in the same places, to 1 nm, however many of each. A
-label of several lines is one line in cid."""
+have the same texts, in the same places and of the same heights to 1 nm,
+justified and turned alike, however many of each. A text of several lines is
+one line in cid."""
 
 import json
 import os
@@ -29,6 +30,21 @@ def drawn_by_ihp(cell, parameters):
     return layout, top
 
 
+def text_of(s):
+    """A text of IHP's as draw.py writes cid's, its anchor None if it says
+    nothing of how it is justified."""
+    t = s.text
+    across = {pya.Text.HAlignLeft: "w", pya.Text.HAlignCenter: "", pya.Text.HAlignRight: "e"}.get(t.halign)
+    up = {pya.Text.VAlignBottom: "s", pya.Text.VAlignCenter: "", pya.Text.VAlignTop: "n"}.get(t.valign)
+    anchor = None if across is None or up is None else up + across or "c"
+    return " ".join(t.string.split("\n")), t.x, t.y, t.size, anchor, f"R{t.trans.angle * 90}"
+
+
+def alike(ihp, cid):
+    return (ihp[0] == cid[0] and all(abs(a - b) <= 1 for a, b in zip(ihp[1:4], cid[1:4]))
+            and ihp[4] in (None, cid[4]) and ihp[5] == cid[5])
+
+
 def differences(layout, top, layer, within):
     """What differs on a layer, in words."""
     shapes = top.shapes(layout.layer(*layer["gds"]))
@@ -45,11 +61,10 @@ def differences(layout, top, layer, within):
         apart = apart.sized(-round(within * 500))
     if not apart.is_empty():
         yield f"{apart.count()} places, the first {apart[0].bbox().to_dtype(0.001)} µm"
-    of_ihp = sorted({(" ".join(s.text.string.split("\n")), s.text.x, s.text.y) for s in shapes.each() if s.is_text()})
-    of_cid = sorted(set(map(tuple, layer["labels"])))
-    if len(of_ihp) != len(of_cid) or any(
-            a[0] != b[0] or abs(a[1] - b[1]) > 1 or abs(a[2] - b[2]) > 1 for a, b in zip(of_ihp, of_cid)):
-        yield f"labels, IHP's {of_ihp[:3]} and cid's {of_cid[:3]}"
+    of_ihp = sorted({text_of(s) for s in shapes.each() if s.is_text()})
+    of_cid = sorted(set(map(tuple, layer["texts"])))
+    if len(of_ihp) != len(of_cid) or not all(map(alike, of_ihp, of_cid)):
+        yield f"texts, IHP's {of_ihp[:3]} and cid's {of_cid[:3]}"
 
 
 with open(shapes) as f:                     # noqa: F821: given by -rd

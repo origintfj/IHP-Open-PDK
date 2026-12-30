@@ -39,7 +39,8 @@ for job in jobs:
             "polygons": [points([(x1, y1), (x1, y2), (x2, y2), (x2, y1)]) for x1, y1, x2, y2 in drawn.rects(name)]
                         + [points(v) for v in drawn.polygons(name)],
             "paths": [[points(v), int(width) // NM] for v, width, _ in drawn.paths(name)],
-            "labels": [[text, *points([at])[0]] for text, at in drawn.labels(name)]}
+            "texts": [[text, *points([at])[0], int(height) // NM, anchor, orient]
+                      for text, at, height, anchor, orient, _ in drawn.texts(name)]}
         job["shapes"].append({"layer": "/".join(name), "gds": layer["gds"], **shapes})
 with open(written, "w") as f:
     json.dump(jobs, f)

@@ -51,7 +51,7 @@ def draw(c, w: choice("3.74u", "9.74u", label="Width", help="w") = "3.74u",
     c.rect("NWell", (0, LOW - RAIL + well), (right + um(0.57), high + RAIL - well))
     c.rect("nBuLay", (um(0.24), LOW - RAIL + buried), (right + um(0.33), high + RAIL - buried))
     c.rect("ThickGateOx", (um(-0.1), LOW - um(1.18)), (right + um(0.67), high + um(1.18)))
-    c.label("TEXT", "SVaricap", (um(0.24), LOW - RAIL + buried + um(0.35)))
+    c.text("TEXT", "SVaricap", (um(0.24), LOW - RAIL + buried + um(0.35)), um(0.25), "w")
     rings.around(c, guardRingType, guardRingDistance)
 
 
@@ -67,7 +67,7 @@ def _gate(c, box, way):
 
 def _pin(c, name, box):
     rect(c, ("Metal1", "pin"), box)
-    c.label("TEXT", name, middle(box))
+    c.text("TEXT", name, middle(box), min(box[2] - box[0], box[3] - box[1]) // 2)
 
 
 def _ties(across, pair):

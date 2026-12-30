@@ -48,7 +48,7 @@ cell.pcell("sg13g2_pr", "sg13_lv_nmos", w=um(4), l=um(0.13), ng=4)
 | `guard_ring_box`, `guard_ring_path` | cid's own: the ring as cid's Rectangle and Path tools draw it |
 | `via_stack`, `bondpad`, `sealring`, `chipText`, `NoFillerStack` | the rest |
 
-Each covers the same area as IHP's on every layer, and has the same labels;
+Each covers the same area as IHP's on every layer, and has the same texts;
 it may do it in fewer shapes, such as one ring where IHP's is four boxes. To
 check, after a change here or in the PDK:
 
@@ -77,7 +77,7 @@ On purpose, as IHP's are wrong there:
 - **`bondpad`:** the vias of a filled octagon or circle are vias, where IHP
   draws them on `Activ`. A circle has its `dfpad`, its areas free of fill on
   every metal and, if filled, its lower metals.
-- **`sealring`:** its label's area is in mm², where IHP's is 10⁶ too small,
+- **`sealring`:** its text's area is in mm², where IHP's is 10⁶ too small,
   and has no version of the PDK. A boundary wider than the ring leaves the
   passivation's corners in the ring.
 - **`rppd`, `rhigh`:** where bends are pushed together (`ps` small), every
@@ -119,7 +119,7 @@ cell.place("sg13g2_stdcell", "sg13g2_inv_1")
 ```
 
 Their shapes are the GDS's, so a pin is a shape on a layer's `pin` purpose
-and a label. A label's size, which GDS only draws it by, is not kept.
+and a text.
 
 ## Vias
 

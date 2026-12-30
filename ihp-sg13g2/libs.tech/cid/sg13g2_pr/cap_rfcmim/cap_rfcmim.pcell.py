@@ -43,8 +43,10 @@ def draw(c, w: length(min=um(7), label="Width", help="w") = um(7),
     for side in bottom, (x1, b2, x2, y2), (x1, b1, a1, b2), (a2, b1, x2, low), (a2, high, x2, b2):
         cuts(c, "Cont", grown(side, -OVER))
 
-    for name, layer, box in ("PLUS", "TopMetal1", plus), ("MINUS", "Metal5", minus), ("TIE", "Metal1", bottom):
+    for name, layer, box, size, orient in (("PLUS", "TopMetal1", plus, um(0.8), "R90"),
+                                           ("MINUS", "Metal5", minus, um(0.8), "R90"),
+                                           ("TIE", "Metal1", bottom, um(1), "R0")):
         rect(c, (layer, "pin"), box)
-        c.label("TEXT", name, middle(box))
-    c.label("TEXT", "rfcmim", (l // 2, w + um(2)))
-    c.label("TEXT", f"C={capacitance(w, l)}", (l // 2, -um(2)))
+        c.text("TEXT", name, middle(box), size, orient=orient)
+    c.text("TEXT", "rfcmim", (l // 2, w + um(2)), um(0.8))
+    c.text("TEXT", f"C={capacitance(w, l)}", (l // 2, -um(2)), um(0.8))

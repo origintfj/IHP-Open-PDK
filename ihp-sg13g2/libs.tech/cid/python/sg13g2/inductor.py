@@ -89,15 +89,15 @@ def inductor(c, name, w, s, d, turns, extracted, etched, ring, distance, middle=
         _end(c, "TopMetal2", "LC", -w // 2, w, FEED)
 
     outer = d + 2 * turns * (s + w + OVER)
-    c.label("TEXT", name, (0, FEED - w - s + (outer // 2 - side(outer)) // 2 + 2 * side(outer)))
+    c.text("TEXT", name, (0, FEED - w - s + (outer // 2 - side(outer)) // 2 + 2 * side(outer)), w)
     r = outer // 2 - s + AROUND
     half = side(2 * r)
     free = octagon(half, r, r) + octagon(half, r, r, -1)[::-1]
     for layer in (("PWell", "block"), ("Activ", "nofill"), ("GatPoly", "nofill"), *((m, "nofill") for m in METALS),
                   "IND", *(() if extracted else ("NoRCX",)), *(("LBE",) if etched else ())):
         c.polygon(layer, free)
-    c.label("TEXT", f"  width={w / um(1):.1f}   space={s / um(1):.1f}   diameter={d / um(1):.2f}   turns={turns}",
-            (-r, 2 * turns * w + 2 * (turns - 1) * s + (d // 2 - half) // 2 + 2 * half))
+    c.text("TEXT", f"  width={w / um(1):.1f}   space={s / um(1):.1f}   diameter={d / um(1):.2f}   turns={turns}",
+           (-r, 2 * turns * w + 2 * (turns - 1) * s + (d // 2 - half) // 2 + 2 * half), um(2), "w")
     rings.around(c, ring, distance)
 
 
@@ -133,4 +133,4 @@ def _end(c, metal, name, x, w, high):
     c.rect(metal, (x, -um(1)), (x + w, high))
     for layer in metal, "IND":
         c.rect((layer, "pin"), (x, -um(1)), (x + w, um(1)))
-    c.label(("IND", "text"), name, (x + w // 2, 0))
+    c.text(("IND", "text"), name, (x + w // 2, 0), w // 2)

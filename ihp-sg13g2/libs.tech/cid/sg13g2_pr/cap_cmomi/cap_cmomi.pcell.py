@@ -85,5 +85,5 @@ def draw(c, w: mom.WIDTH = um(5), l: mom.LENGTH = um(5), mmin: mom.BOTTOM = 1, m
     long = (height + 2 * BAR) / um(1)       # a pad
     farads = AREA[len(metals)] * (width / um(1)) * (height / um(1))
     farads += {"none": 0, "same": 0.1625 * long + 0.0916, "double": 0.152 * long}[feed]
-    for text in f"C={farads:.3f}fF", "cap_cmomi":
-        c.label("TEXT", text, (grid(ox + width // 2), grid(oy + middle)))
+    for text, anchor in (f"C={farads:.3f}fF", "s"), ("cap_cmomi", "n"):
+        c.text("TEXT", text, (grid(ox + width // 2), grid(oy + middle)), min(w, l) // 10, anchor)

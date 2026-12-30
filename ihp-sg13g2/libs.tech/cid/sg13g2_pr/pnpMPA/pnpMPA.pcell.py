@@ -50,10 +50,12 @@ def draw(c, w: length(min=um(0.3), max=um(2), label="Width", help="w") = um(0.7)
     for x in x1, x2 - RING:
         cuts(c, "Cont", grown((x, y1 + RING, x + RING, y2 - RING), um(-0.095), um(-0.085)))
 
-    for name, box in ("PLUS", plus), ("MINUS", minus), ("TIE", tie):
+    size = min(grid(w // 2), 2 * RING)
+    for name, box, size, orient in (("PLUS", plus, size, "R90"), ("MINUS", minus, size, "R90"),
+                                    ("TIE", tie, 2 * RING, "R0")):
         rect(c, ("Metal1", "pin"), box)
-        c.label("TEXT", name, middle(box))
-    c.label("TEXT", "pnpMPA", (0, (well[1] + around[1]) // 2))
+        c.text("TEXT", name, middle(box), size, orient=orient)
+    c.text("TEXT", "pnpMPA", (0, (well[1] + around[1]) // 2), um(0.5))
 
 
 def _between(c, layer, inner, outer):

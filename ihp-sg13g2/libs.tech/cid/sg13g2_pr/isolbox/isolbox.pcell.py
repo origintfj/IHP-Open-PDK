@@ -30,7 +30,7 @@ def draw(c, l: length(**SIZE, label="Length", help="l") = um(3), w: length(**SIZ
     activ = grown(outer, -NW_e)
     ring(c, "Activ", activ, width - 2 * NW_e)
     rect(c, ("Activ", "pin"), (activ[0], activ[1], -NW_e, activ[3]))
-    c.label("TEXT", "isolbox", (0, -width // 2))
+    c.text("TEXT", "isolbox", (0, -width // 2), width // 4)
 
     if cont_ring != "nil":
         strip = um(0.28)

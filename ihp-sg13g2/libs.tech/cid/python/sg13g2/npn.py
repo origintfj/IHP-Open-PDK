@@ -23,7 +23,7 @@ def substrate(c, outer):
 
 def pin(c, metal, name, box):
     rect(c, (metal, "pin"), box)
-    c.label("TEXT", name, middle(box))
+    c.text("TEXT", name, middle(box), min(box[2] - box[0], box[3] - box[1]) // 2)
 
 
 class Kind(NamedTuple):
@@ -76,8 +76,8 @@ def npn(c, kind, le, nx):
         rect(c, metal, box)
         pin(c, metal, name, box)
     substrate(c, (0, 0, right + kind.first, high + um(3.1)))
-    c.label("HeatTrans", kind.name, (left, (LOW + high) // 2))
-    c.label("TEXT", kind.name, (um(1.75), um(1)))
+    c.text("HeatTrans", kind.name, (left, (LOW + high) // 2), um(0.001))
+    c.text("TEXT", kind.name, (um(1.75), um(1)), um(0.35), "sw")
     return xs
 
 

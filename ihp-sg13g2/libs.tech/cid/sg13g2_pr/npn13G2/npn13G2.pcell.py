@@ -27,8 +27,8 @@ def draw(c, Nx: integer(min=1, max=10, label="Emitters", help="Nx") = 1):
     npn.pin(c, "Metal2", "E", (um(-0.745), um(-0.785), last + um(0.745), um(0.77)))
 
     npn.substrate(c, (um(-3.35), um(-3.33), last + um(3.35), um(3.78)))
-    c.label("TEXT", "npn13G2", (um(0.015), um(2.31)))
-    c.label("TEXT", f"Ae={Nx}*1*0.07*0.90", (um(-1.977), um(-2.546)))
+    c.text("TEXT", "npn13G2", (um(0.015), um(2.31)), um(0.35))
+    c.text("TEXT", f"Ae={Nx}*1*0.07*0.90", (um(-1.977), um(-2.546)), um(0.35), "sw", "R90")
 
 
 def _emitter(c, x):

@@ -1,7 +1,7 @@
 """The MOS transistors: fingers side by side, their gates upright, contacts to
 the source or drain beside each, and, if asked for, to the gates at their ends."""
 
-from cid.layout import boolean, choice
+from cid.layout import boolean, choice, um
 
 from .rules import (GRID, M1_b, M1_c1, NW_c, NW_c1, TGO_a, TGO_c, Cnt_a, Cnt_c, Cnt_d, Cnt_e, Cnt_f, Gat_c, Gat_d,
                     pSD_c, pSD_i, pSD_i1)
@@ -61,7 +61,7 @@ def mos(c, name, w, l, ng, contacts, strap, *, least, hv=False, pins=True):
         rect(c, "GatPoly", gate)
         heat(c, "HeatTrans", gate, "pmos" if p else name)
         if i == 0:
-            c.label("TEXT", name, middle(gate))
+            c.text("TEXT", name, middle(gate), um(0.1), orient="R90")
             if pins:
                 rect(c, ("GatPoly", "pin"), gate)
         for y1, y2 in rows:

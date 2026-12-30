@@ -52,7 +52,7 @@ def draw(c, Nx: integer(min=1, max=10, label="Columns", help="Nx") = 1,
     for box in ((a1, b1, a2, well[1]), (a1, well[3], a2, b2), (a1, well[1], well[0], well[3]),
                 (well[2], well[1], a2, well[3])):
         rect(c, ("PWell", "block"), box)
-    c.label("TEXT", "schottky", (um(0.018), um(-0.59)))
+    c.text("TEXT", "schottky", (um(0.018), um(-0.59)), um(0.28))
 
 
 def _contact(c, x, y):
