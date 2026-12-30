@@ -1,10 +1,12 @@
-"""Guard rings: a ring of contacts around a device, to the substrate or to a
-well that it is in."""
+"""Guard rings: a strip of contacts around a device, or beside one, to the
+substrate or to a well that it is in."""
+
+from itertools import pairwise
 
 from cid.layout import choice, length, um
 
 from .rules import NBL_a, NW_e, Cnt_a, Cnt_b, Cnt_c, pSD_c1
-from .shapes import grown, middle, rect, ring
+from .shapes import grown, middle, rect
 
 WIDTH = Cnt_a + 2 * Cnt_c
 LEAST = 2 * (WIDTH - Cnt_c + Cnt_b) + Cnt_a         # a side with a contact between its corners'
@@ -24,32 +26,83 @@ def around(c, kind, distance):
 
 def guard_ring(c, kind, outer):
     """A guard ring to an nwell or psub, the outer edge of its Activ the box."""
-    x1, y1, x2, y2 = outer
-    left, bottom, right, top = grown(outer, -WIDTH)
-    for y in y1, top:
-        c.rect("Metal1", (x1, y), (x2, y + WIDTH))
-    for x in x1, right:
-        c.rect("Metal1", (x, bottom), (x + WIDTH, top))
-    for along in _contacts(x1 + Cnt_c, x2 - Cnt_c):
-        for y in y1, top:
-            _contact(c, along, y + Cnt_c)
-    for along in _contacts(bottom - Cnt_c + Cnt_b, top + Cnt_c - Cnt_b):
-        for x in x1, right:
-            _contact(c, x + Cnt_c, along)
+    x1, y1, x2, y2 = grown(outer, -WIDTH // 2)
+    strip(c, kind, [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)], middle(outer))
 
-    side = middle((x1, y1, x2, bottom))             # where its name goes
-    ring(c, "Activ", outer, WIDTH)
+
+def strip(c, kind, centreline, name=None):
+    """The guard ring along a centreline, across and up; all the way round if
+    that ends where it starts, an nwell then filling it. The well's name is at
+    name, or, as the substrate's, in the middle of the first segment."""
+    segments = list(_segments(centreline))
+    for along, (x1, y1, x2, y2), corners in segments:
+        into = [Cnt_c if along == "x" or not turns else WIDTH - Cnt_c + Cnt_b for turns in corners]
+        if along == "x":
+            for x in _contacts(x1 + into[0], x2 - into[1]):
+                _contact(c, x, y1 + Cnt_c)
+        else:
+            for y in _contacts(y1 + into[0], y2 - into[1]):
+                _contact(c, x1 + Cnt_c, y)
+
+    def draw(layer, past=0):
+        for _, box, _ in segments:
+            rect(c, layer, grown(box, past))
+
+    side = middle(segments[0][1])
+    draw("Metal1")
+    draw("Activ")
     if kind == "nwell":
         past = max((NBL_a - WIDTH) // 2, NW_e)
-        rect(c, "NWell", grown(outer, past))
-        ring(c, "nBuLay", grown(outer, past), NBL_a)
-        c.label("NWell", "well", middle(outer))
+        draw("NWell", past)
+        draw("nBuLay", past)
+        if centreline[0] == centreline[-1]:
+            c.polygon("NWell", centreline[:-1])
+        c.label("NWell", "well", name or side)
         c.label("TEXT", "well", side)
     else:
-        for layer in "Substrate", "pSD":
-            ring(c, layer, grown(outer, pSD_c1), WIDTH + 2 * pSD_c1)
+        draw("Substrate", pSD_c1)
+        draw("pSD", pSD_c1)
         c.label("Substrate", "sub!", side)
         c.label("TEXT", "sub!", side)
+
+
+def _segments(centreline):
+    """Each segment of the strip along a centreline: "x" or "y", the way it
+    goes, its box, over the corners it turns at, and whether each end of it,
+    the lower first, is such a corner."""
+    points = _turns(centreline)
+    closed, last = points[0] == points[-1], len(points) - 2
+    for i, (p, q) in enumerate(pairwise(points)):
+        (p, first), (q, second) = sorted([(p, closed or i > 0), (q, closed or i < last)])
+        along = "x" if p[1] == q[1] else "y"
+        low, high = (WIDTH // 2 if turns else 0 for turns in (first, second))
+        if along == "x":
+            box = p[0] - low, p[1] - WIDTH // 2, q[0] + high, q[1] + WIDTH // 2
+        else:
+            box = p[0] - WIDTH // 2, p[1] - low, q[0] + WIDTH // 2, q[1] + high
+        yield along, box, (first, second)
+
+
+def _turns(centreline):
+    """The vertices of a centreline that it turns at, and its ends, the same
+    one if it goes all the way round."""
+    ways = [(_way(q[0] - p[0]), _way(q[1] - p[1])) for p, q in pairwise(centreline)]
+    if any(x and y for x, y in ways):
+        raise ValueError("a guard ring goes across and up only")
+    closed = centreline[0] == centreline[-1]
+    points = centreline[:-1] if closed else centreline
+    turns = [p for i, p in enumerate(points) if not closed and i in (0, len(ways)) or ways[i - 1] != ways[i]]
+    if closed:
+        turns.append(turns[0])
+    if any(x + u == y + v == 0 for (x, y), (u, v) in pairwise([ways[-1], *ways] if closed else ways)):
+        raise ValueError("a guard ring does not go straight back")
+    if any(abs(q[0] - p[0]) + abs(q[1] - p[1]) < LEAST - WIDTH for p, q in pairwise(turns)):
+        raise ValueError(f"a guard ring goes {(LEAST - WIDTH) / um(1):g} µm or more between its turns")
+    return turns
+
+
+def _way(v):
+    return (v > 0) - (v < 0)
 
 
 def _contacts(low, high):

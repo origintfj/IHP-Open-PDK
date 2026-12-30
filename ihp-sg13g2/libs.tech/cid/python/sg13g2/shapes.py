@@ -1,6 +1,8 @@
 """Rows of cuts, and the other shapes that the devices are made of. A box is
 (x1, y1, x2, y2)."""
 
+from cid.layout import um
+
 from .rules import GRID, M1_c1, Cnt_a, Cnt_b, Cnt_b1, Cnt_b1_nr, Cnt_c
 
 
@@ -18,8 +20,9 @@ def grown(box, by, up=None):
 
 
 def middle(box):
+    """The middle of the box, for a label: to 1 nm, as GDS has it."""
     x1, y1, x2, y2 = box
-    return (x1 + x2) // 2, (y1 + y2) // 2
+    return tuple((a + b) // 2 // um(0.001) * um(0.001) for a, b in ((x1, x2), (y1, y2)))
 
 
 def rect(c, layer, box):
