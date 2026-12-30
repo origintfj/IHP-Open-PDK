@@ -135,12 +135,15 @@ cell.pcell("sg13g2_vias", "via", bottom="Metal1", top="Metal3", rows=2, cols=2)
 | `bottom`, `top` | the layers joined: `Activ`, `GatPoly` or a metal, up to a metal |
 | `rows`, `cols` | the cuts between each layer and the next |
 | `least` | whether the bottom and top have their least area too, as they need where no wire makes them larger: on unless given |
+| `bottom_pad`, `top_pad` | the shape of the bottom layer, and of the top one and those between: `square`, or long, `across` or `up`, and as narrow as may be |
 
 Its middle is its origin. The cuts are the technology's cut rules', the
-wider spacing in large arrays included, and each layer goes as far past
-them on every side as IHP asks of a line's end. A metal between two others
+wider spacing in large arrays included. A square pad goes as far past them
+on every side as IHP asks of a line's end; a long one does at its two ends,
+and at its sides only as far as IHP asks there. A metal between two others
 always has its least area. A contact to `Activ` has no implant or well of
 its own.
 
 Draw > Automatic Via places one where layers overlap, with as many cuts as
-fit there: the cell's `fit`, which starts at Metal1 or above.
+fit there: the cell's `fit`, which starts at Metal1 or above, and has long
+pads where no square one fits, or fewer cuts would.
