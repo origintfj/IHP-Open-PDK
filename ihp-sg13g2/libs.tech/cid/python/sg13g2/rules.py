@@ -1,5 +1,5 @@
 """The layout rules that several devices are drawn to, by the names they have
-in IHP's document (SG13G2_os_layout_rules.pdf). All are lengths but Cnt_b1_nr."""
+in IHP's document (SG13G2_os_layout_rules.pdf). All are lengths but those in _nr."""
 
 from cid.layout import um
 
@@ -29,7 +29,9 @@ Cnt_c = um(0.07)            # Activ past Cont
 Cnt_d = um(0.07)            # GatPoly past Cont
 Cnt_e = um(0.14)            # Cont on GatPoly to Activ
 Cnt_f = um(0.11)            # Cont on Activ to GatPoly
-M1_c1 = um(0.05)            # Metal1 past Cont, at the end of a line
+M1_a = um(0.16)             # Metal1's width
+M1_c = 0                    # Metal1 past Cont
+M1_c1 = um(0.05)            # and that at the end of a line
 M1_e = um(0.22)             # Metal1 to a wide line of it
 M1_f = um(0.6)              # and to one of 10 µm
 EXTB_b = um(0.31)           # EXTBlock to EXTBlock
@@ -38,16 +40,27 @@ Sal_d = um(0.2)             # and to other GatPoly
 V1_a = um(0.19)             # Via1's width and height
 V1_b = um(0.22)             # Via1 to Via1
 V1_b1 = um(0.29)            # and that in a large array
+V1_b1_nr = 3                # of more than so many rows and columns
+V1_c = um(0.01)             # Metal1 past Via1
+V1_c1 = um(0.05)            # and that at the end of a line
 Mn_a = um(0.2)              # Metal2's to Metal5's width
 Mn_b = um(0.21)             # and to each other
+Mn_c = um(0.005)            # and past the via below
+Mn_c1 = um(0.05)            # and that at the end of a line
 Vn_a = um(0.19)             # Via2's to Via4's width and height
 Vn_b = um(0.22)             # and to each other
+Vn_b1 = um(0.29)            # and that in a large array
+Vn_b1_nr = 3                # of more than so many rows and columns
+Vn_c = um(0.005)            # the metal below past them
+Vn_c1 = um(0.05)            # and that at the end of a line
 TV1_a = um(0.42)            # TopVia1's and Vmim's width and height
 TV1_b = um(0.42)            # and to each other
+TV1_c = um(0.1)             # Metal5 past them
 TV1_d = um(0.42)            # TopMetal1 past them
 TM1_a = um(1.64)            # TopMetal1's width
 TV2_a = um(0.9)             # TopVia2's width and height
 TV2_b = um(1.06)            # and to each other
+TV2_c = um(0.5)             # TopMetal1 past them
 TV2_d = um(0.5)             # TopMetal2 past them
 TM2_a = um(2)               # TopMetal2's width
 Mim_c = um(0.6)             # Metal5 past MIM
