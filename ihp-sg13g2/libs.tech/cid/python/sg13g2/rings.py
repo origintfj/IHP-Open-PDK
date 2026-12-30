@@ -100,7 +100,7 @@ def _turns(centreline):
     if any(x + u == y + v == 0 for (x, y), (u, v) in pairwise([ways[-1], *ways] if closed else ways)):
         raise ValueError("a guard ring does not go straight back")
     if any(abs(q[0] - p[0]) + abs(q[1] - p[1]) < LEAST - WIDTH for p, q in pairwise(turns)):
-        raise ValueError(f"a guard ring goes {(LEAST - WIDTH) / um(1):g} µm or more between its turns")
+        raise ValueError(f"a guard ring goes {(LEAST - WIDTH) / um(1):g} µm or more between its turns and ends")
     return turns
 
 
