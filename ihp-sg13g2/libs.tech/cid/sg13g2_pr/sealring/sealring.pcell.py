@@ -1,7 +1,7 @@
 from cid.layout import length, pcell, um
 
 from sg13g2.rules import METALS, Cnt_a, TV1_a, TV2_a, V1_a, Vn_a
-from sg13g2.shapes import grown
+from sg13g2.shapes import between, grown
 
 STEP = um(4.2)                              # of the stairs at the corners, and the ring's width
 STEPS = 4                                   # in each corner
@@ -29,8 +29,7 @@ def draw(c, l: length(min=um(150), max=um(25000), label="Length", help="l: acros
 
 
 def _ring(c, layer, outer, width):
-    outside, inside = _stairs(outer), _stairs(grown(outer, -width))
-    c.polygon(layer, outside + outside[:1] + inside[:1] + inside[::-1])
+    between(c, layer, _stairs(outer), _stairs(grown(outer, -width)))
 
 
 def _stairs(box):

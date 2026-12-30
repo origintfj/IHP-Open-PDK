@@ -73,10 +73,12 @@ def array(c, box):
 
 def ring(c, layer, outer, width):
     """A ring, its outer edge the box."""
-    x1, y1, x2, y2 = outer
-    a1, b1, a2, b2 = grown(outer, -width)
-    c.polygon(layer, [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, b2), (a1, b2), (a2, b2), (a2, b1), (a1, b1),
-                      (a1, b2), (x1, b2)])
+    between(c, layer, *([(x1, y1), (x2, y1), (x2, y2), (x1, y2)] for x1, y1, x2, y2 in (outer, grown(outer, -width))))
+
+
+def between(c, layer, outside, inside):
+    """What is between two outlines, joined where they start."""
+    c.polygon(layer, [*outside, outside[0], inside[0], *inside[::-1]])
 
 
 def heat(c, layer, box, device):
