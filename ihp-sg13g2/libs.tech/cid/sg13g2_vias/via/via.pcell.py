@@ -1,3 +1,4 @@
+from itertools import product
 from math import isqrt
 
 from cid.layout import boolean, choice, integer, pcell, um
@@ -71,56 +72,66 @@ def _enlarged(pad, w, h, area):
     return (_even(-(-area // h)), h) if pad == "across" else (w, _even(-(-area // w)))
 
 
-def _pads(rules, bottom, top, rows, cols, least, bottom_pad, top_pad):
-    """Each layer's width and height."""
+def _joins(bottom, top, bottom_pad, top_pad):
+    """For each layer of cuts, and each of the two it joins: the cut, the
+    layer, and how far past its cuts that goes along x and along y."""
     joined = _joined(bottom, top)
-    pad = {bottom: bottom_pad, **dict.fromkeys(joined, top_pad)}
-    pads = dict.fromkeys(pad, (0, 0))
     for below, metal in zip((bottom, *joined), joined):
         cut, under, over = CUTS[metal]
+        yield cut, below, _past(bottom_pad if below == bottom else top_pad, *under)
+        yield cut, metal, _past(top_pad, *over)
+
+
+def _pads(rules, bottom, top, rows, cols, least, bottom_pad, top_pad):
+    """Each layer's width and height."""
+    pads = {}
+    for cut, layer, past in _joins(bottom, top, bottom_pad, top_pad):
         spacing = _spacing(rules[cut], rows, cols)
-        for layer, past in (below, under), (metal, over):
-            pads[layer] = tuple(max(was, _span(rules[cut], n, spacing) + 2 * past)
-                                for was, n, past in zip(pads[layer], (cols, rows), _past(pad[layer], *past)))
+        pads[layer] = tuple(max(was, _span(rules[cut], n, spacing) + 2 * more)
+                            for was, n, more in zip(pads.get(layer, (0, 0)), (cols, rows), past))
     for layer, sides in pads.items():
         w, h = (max(side, WIDTH.get(layer, 0)) for side in sides)
         area = AREA.get(layer, 0) if least or layer not in (bottom, top) else 0
-        pads[layer] = _enlarged(pad[layer], w, h, area)
+        pads[layer] = _enlarged(bottom_pad if layer == bottom else top_pad, w, h, area)
     return pads
 
 
-def fit(technology, width, height, *, bottom: choice(*METALS[:-1]), top):
-    """The most cuts whose pads are no larger than width by height, but at
-    least one; and pads of the least area only if they are larger anyway: in
-    a wire at each end, those need none. Where so many must be further
-    apart, and fewer are left that need not be, a few more might fit nearer
-    together: it does not look for those. The pads are square, or long the way
-    the area is where no square one fits, or not so many cuts. An automatic
-    via starts on a metal: a device has its contacts already."""
-    rules, cuts = _rules(technology), [CUTS[metal] for metal in _joined(bottom, top)]
+def _outside(w, h, box):
+    """The area of a pad, w by h about the origin, that is outside box."""
+    x1, y1, x2, y2 = box
+    return w * h - (min(x2, w // 2) - max(x1, -w // 2)) * (min(y2, h // 2) - max(y1, -h // 2))
 
-    def filled(pad):
-        """Its rows, its columns and whether they are inside."""
-        def most(length, way):
-            return max(1, min((length - 2 * max(_past(pad, *under)[way], _past(pad, *over)[way]) + spacing[cut])
-                              // (rules[cut]["size"] + spacing[cut]) for cut, under, over in cuts))
 
+def fit(technology, metal, *, bottom: choice(*METALS[:-1]), top):
+    """The pads, square or long, that go least past the metal there, and with
+    those the most cuts, but at least one: a square pad where a long one is
+    no better. Each end is on metal that is there, so it needs no least area.
+    Where so many cuts must be further apart, and fewer are left that need
+    not be, a few more might fit nearer together: it does not look for those.
+    An automatic via starts on a metal: a device has its contacts already."""
+    rules = _rules(technology)
+
+    def filled(bottom_pad, top_pad):
+        """Its parameters, and how much of its pads is past the metal."""
+        def most(way):
+            """The cuts along x, or y, with every pad inside, about the middle."""
+            return max(1, min((2 * min(-metal[layer][way], metal[layer][way + 2]) - 2 * past[way] + spacing[cut])
+                              // (rules[cut]["size"] + spacing[cut]) for cut, layer, past in joins))
+
+        joins = list(_joins(bottom, top, bottom_pad, top_pad))
         rows = cols = 1
         for _ in range(2):                                  # again, as far apart as so many must be
-            spacing = {cut: _spacing(rules[cut], rows, cols) for cut, _, _ in cuts}
-            rows, cols = most(height, 1), most(width, 0)
-        pads = _pads(rules, bottom, top, rows, cols, False, pad, pad).values()
-        return rows, cols, all(w <= width and h <= height for w, h in pads)
+            spacing = {cut: _spacing(rules[cut], rows, cols) for cut, *_ in joins}
+            cols, rows = most(0), most(1)
+        made = {"rows": rows, "cols": cols, "least": False, "bottom_pad": bottom_pad, "top_pad": top_pad}
+        pads = _pads(rules, bottom, top, **made)
+        return made, sum(_outside(*sides, metal[layer]) for layer, sides in pads.items())
 
-    def best(pad):
-        rows, cols, inside = filled(pad)
-        return inside, rows * cols
-
-    pad = max("square", "across" if width > height else "up", key=best)
-    rows, cols, inside = filled(pad)
-    if rows * cols > MOST:
-        raise ValueError(f"{rows} x {cols} cuts would fit, more than {MOST}")
-    return {"rows": rows, "cols": cols, "least": not inside, "bottom_pad": pad, "top_pad": pad}
+    made, _ = min((filled(*pads) for pads in product(PADS, PADS)),
+                  key=lambda one: (one[1], -one[0]["rows"] * one[0]["cols"]))
+    if made["rows"] * made["cols"] > MOST:
+        raise ValueError(f"{made['rows']} x {made['cols']} cuts would fit, more than {MOST}")
+    return made
 
 
 @pcell(kind="Vias", fit=fit)

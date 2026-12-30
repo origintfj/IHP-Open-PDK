@@ -145,5 +145,6 @@ always has its least area. A contact to `Activ` has no implant or well of
 its own.
 
 Draw > Automatic Via places one where layers overlap, with as many cuts as
-fit there: the cell's `fit`, which starts at Metal1 or above, and has long
-pads where no square one fits, or fewer cuts would.
+fit there: the cell's `fit`, which starts at Metal1 or above. Each pad goes
+the way its own metal does, long where a square one would go past the metal
+that is there, or take fewer cuts.
