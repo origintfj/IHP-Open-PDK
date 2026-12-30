@@ -35,6 +35,14 @@ def spread(low, high, size, space):
     return [grid(low + i * (high - low - size) // (n - 1)) for i in range(n)]
 
 
+def row(low, high, size, space):
+    """Where each of as many cuts starts as fit from low to high, just space
+    apart and in the middle."""
+    n = (high - low + space) // (size + space)
+    first = low + (high - low - n * (size + space) + space) // 2
+    return [grid(first + i * (size + space)) for i in range(n)]
+
+
 def cuts(c, layer, box, size=Cnt_a, space=Cnt_b):
     """Rows and columns of cuts, spread in the box to its edges."""
     x1, y1, x2, y2 = box
@@ -55,3 +63,11 @@ def heat(c, layer, box, device):
     """Where a device gives off heat, HeatTrans or HeatRes, and its name there."""
     rect(c, layer, box)
     c.label(layer, device, middle(box))
+
+
+def value(v):
+    """v with three figures and a letter for its power of ten: 74.8f."""
+    for power, letter in zip(range(9, -19, -3), "GMk munpf"):
+        if abs(v) >= 10 ** power:
+            return f"{v / 10 ** power:.3g}{letter}".replace(" ", "")
+    return "0"

@@ -4,6 +4,8 @@ in IHP's document (SG13G2_os_layout_rules.pdf). All are lengths but Cnt_b1_nr.""
 from cid.layout import um
 
 GRID = um(0.005)
+METALS = "Metal1", "Metal2", "Metal3", "Metal4", "Metal5", "TopMetal1", "TopMetal2"
+CUTS = "Via1", "Via2", "Via3", "Via4", "TopVia1", "TopVia2"         # each on the metal of its place
 
 NW_c = um(0.31)             # NWell past P+ Activ
 NW_c1 = um(0.62)            # and that in thick gate oxide
@@ -32,3 +34,13 @@ Sal_d = um(0.2)             # and to other GatPoly
 V1_a = um(0.19)             # Via1's width and height
 V1_b = um(0.22)             # Via1 to Via1
 V1_b1 = um(0.29)            # and that in a large array
+Mn_a = um(0.2)              # Metal2's to Metal5's width
+Mn_b = um(0.21)             # and to each other
+Vn_a = um(0.19)             # Via2's to Via4's width and height
+Vn_b = um(0.22)             # and to each other
+TV1_a = um(0.42)            # TopVia1's and Vmim's width and height
+TV1_b = um(0.42)            # and to each other
+TV1_d = um(0.42)            # TopMetal1 past them
+TM1_a = um(1.64)            # TopMetal1's width
+Mim_c = um(0.6)             # Metal5 past MIM
+Mim_d = um(0.36)            # MIM past Vmim

@@ -4,7 +4,7 @@ contact, and several of them side by side."""
 from cid.layout import choice, integer, length, um
 
 from .rules import GRID, EXTB_b, M1_c1, Cnt_a, Cnt_d, Sal_c, Sal_d, pSD_b
-from .shapes import grid, grown, heat, rect
+from .shapes import grid, grown, heat, rect, value
 
 COVER = um(0.18)                        # EXTBlock and the implants past a head
 
@@ -137,4 +137,4 @@ def silicided(c, w, l, n, connection, spacing):
 
     segments(c, draw, n, connection, spacing)
     r = resistance(l, w, 0, 0, sheet=7.0, wider=um(0.01), ends=4.5)
-    c.label("TEXT", f"rsil r={r:.3g}", (w // 2, l // 2))
+    c.label("TEXT", f"rsil r={value(r)}", (w // 2, l // 2))
