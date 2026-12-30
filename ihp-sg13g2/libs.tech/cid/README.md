@@ -78,6 +78,10 @@ On purpose, as IHP's are wrong there:
 - **`rppd`, `rhigh`:** where bends are pushed together (`ps` small), every
   segment of several has the length asked for and its notches filled, where
   IHP has only the first right.
+- **`rppd`, `rhigh`** with an odd number of bends, several in series or in
+  parallel: the links join one's minus to the next's plus, or the pluses in
+  Metal1 and the minuses in Metal2, where IHP's cross the other end's
+  contacts and short the resistors.
 - **`guard_ring`, `inductor2`, `inductor3`:** one with a size or a space of an
   odd number of grid steps is on the grid.
 - **Contacts and vias** that fit exactly are all there, where IHP's sums lose
@@ -85,7 +89,8 @@ On purpose, as IHP's are wrong there:
 
 Refused, as IHP's draws something that cannot work: fingers narrower than a
 transistor's rules, an inductor smaller than its turns need, an odd number of
-turns in `inductor3`, resistors too short for their bends, a `cap_cmomi` or
+turns in `inductor3`, resistors too short for their bends or for the next
+segment, a `cap_cmomi` or
 `via_stack` whose bottom metal is above its top, a bond pad with no opening,
 sizes under the least that a device's form gives.
 
@@ -93,8 +98,6 @@ Drawn as IHP's, though doubtful:
 
 - A MOS finger under 0.3 µm wide of an odd number of grid steps has no
   source or drain contacts.
-- Resistors with an odd number of bends, several in series or in parallel:
-  the links cross the other end's contacts.
 - `cap_cmomf`: next to the PLUS side the first finger is PLUS too on metals
   with upright fingers.
 

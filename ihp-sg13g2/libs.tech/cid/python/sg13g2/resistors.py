@@ -3,8 +3,8 @@ contact, and several of them side by side."""
 
 from cid.layout import choice, integer, length, um
 
-from .rules import GRID, EXTB_b, M1_c1, Cnt_a, Cnt_d, Sal_c, Sal_d, pSD_b
-from .shapes import grid, grown, heat, rect, value
+from .rules import GRID, EXTB_b, Gat_b, M1_c1, M1_e, Cnt_a, Cnt_d, Sal_c, Sal_d, V1_a, V1_b, V1_c, V1_c1, pSD_b
+from .shapes import cuts, grid, grown, heat, rect, value
 
 COVER = um(0.18)                        # EXTBlock and the implants past a head
 
@@ -14,16 +14,42 @@ CONNECTION = choice("None", "Serial", "Parallel", label="Segment Connection", he
 SPACING = length(min=um(0.68), label="Segment Spacing", help="SegmentSpacing, from each to the next")
 
 
-def segments(c, draw, n, connection, spacing):
-    """n resistors side by side, joined in Metal1. draw(x) draws one from x and
-    gives the Metal1 of its plus and minus."""
-    before = draw(0)
-    for i in range(1, n):
-        heads = draw(i * spacing)
-        for which, (a, b) in enumerate(zip(before, heads)):     # plus, minus
-            if connection == "Parallel" or connection == "Serial" and i % 2 == which:
-                rect(c, "Metal1", (a[0], a[1], b[2], b[3]))
-        before = heads
+def segments(c, draw, n, width, connection, spacing, beside=False):
+    """n resistors side by side, each so wide, joined in Metal1. draw(x) draws one
+    from x and gives the Metal1 of its plus and minus: at opposite ends, or
+    beside each other."""
+    if n > 1 and spacing < width + Gat_b:
+        raise ValueError(f"SegmentSpacing: less than the {(width + Gat_b) / 1e6} µm that each segment needs")
+    heads = [draw(i * spacing) for i in range(n)]
+    if connection == "Parallel" and beside:
+        _joined_beside(c, *zip(*heads))
+        return
+    for i, (a, b) in enumerate(zip(heads, heads[1:])):
+        if connection == "Parallel":
+            _join(c, a[0], b[0])
+            _join(c, a[1], b[1])
+        elif connection == "Serial" and beside:
+            _join(c, a[1], b[0])
+        elif connection == "Serial":
+            _join(c, a[1 - i % 2], b[1 - i % 2])
+
+
+def _join(c, a, b):
+    """Metal1 from one head's to that of another to its right."""
+    rect(c, "Metal1", (a[0], max(a[1], b[1]), b[2], min(a[3], b[3])))
+
+
+def _joined_beside(c, pluses, minuses):
+    """The pluses joined, and the minuses, where they are by turns in one row:
+    the pluses by Metal1 below it, the minuses by Metal2 over it."""
+    top = min(y for _, y, _, _ in pluses + minuses) - M1_e
+    bottom = top - Cnt_a - 2 * M1_c1
+    c.rect("Metal1", (pluses[0][0], bottom), (pluses[-1][2], top))
+    for x1, y1, x2, _ in pluses:
+        c.rect("Metal1", (x1, bottom), (x2, y1))
+    for minus in minuses:
+        cuts(c, "Via1", grown(minus, -V1_c1, -V1_c), V1_a, V1_b)
+    c.rect("Metal2", minuses[0][:2], minuses[-1][2:])
 
 
 def resistance(length, w, bends, ps, *, sheet, wider, ends):
@@ -120,7 +146,7 @@ def resistor(c, name, w, l, bends, ps, n, connection, spacing, *, implants, insi
                      [(layer, by if bends > 1 else COVER, COVER) for layer, by in toward], metal)
         return plus, minus
 
-    segments(c, draw, n, connection, spacing)
+    segments(c, draw, n, stripes * (w + ps) - ps, connection, spacing, beside=bends % 2 == 1)
     r = resistance(l * stripes, w, bends, ps, **ohms)
     c.label("TEXT", f"{name} r={r:.3f}", (w // 2, straight // 2))
 
@@ -135,6 +161,6 @@ def silicided(c, w, l, n, connection, spacing):
         rect(c, "EXTBlock", grown(body, COVER, 0))
         return [head(c, x, y, up, w, um(0.12), [("EXTBlock", COVER, COVER)]) for y, up in ((0, -1), (l, 1))]
 
-    segments(c, draw, n, connection, spacing)
+    segments(c, draw, n, w, connection, spacing)
     r = resistance(l, w, 0, 0, sheet=7.0, wider=um(0.01), ends=4.5)
     c.label("TEXT", f"rsil r={value(r)}", (w // 2, l // 2))

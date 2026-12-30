@@ -14,6 +14,7 @@ NBL_a = um(1)               # nBuLay's width
 TGO_a = um(0.27)            # ThickGateOx past Activ
 TGO_c = um(0.34)            # and past GatPoly over Activ
 Act_b = um(0.21)            # Activ to Activ
+Gat_b = um(0.18)            # GatPoly to GatPoly
 Gat_c = um(0.18)            # GatPoly past Activ
 Gat_d = um(0.07)            # GatPoly to Activ
 pSD_b = um(0.31)            # pSD to pSD
