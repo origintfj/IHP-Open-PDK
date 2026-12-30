@@ -103,4 +103,4 @@ always has its least area. A contact to `Activ` has no implant or well of
 its own.
 
 Draw > Automatic Via places one where layers overlap, with as many cuts as
-fit there: the cell's `fit`.
+fit there: the cell's `fit`, which starts at Metal1 or above.

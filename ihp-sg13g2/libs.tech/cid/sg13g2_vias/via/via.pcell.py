@@ -62,12 +62,13 @@ def _pads(rules, bottom, top, rows, cols, least):
     return pads
 
 
-def fit(technology, width, height, *, bottom, top):
+def fit(technology, width, height, *, bottom: choice(*METALS[:-1]), top):
     """The most cuts whose pads are no larger than width by height, but at
     least one; and pads of the least area only if they are larger anyway: in
     a wire at each end, those need none. Where so many must be further
     apart, and fewer are left that need not be, a few more might fit nearer
-    together: it does not look for those."""
+    together: it does not look for those. An automatic via starts on a metal:
+    a device has its contacts already."""
     rules, cuts = _rules(technology), [CUTS[metal] for metal in _joined(bottom, top)]
 
     def most(length):
