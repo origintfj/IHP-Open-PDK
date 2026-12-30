@@ -45,6 +45,7 @@ cell.pcell("sg13g2_pr", "sg13_lv_nmos", w=um(4), l=um(0.13), ng=4)
 | `inductor2`, `inductor3` | inductors |
 | `dantenna`, `dpantenna`, `schottky_nbl1`, `esd` | diodes and ESD devices |
 | `ntap1`, `ptap1`, `guard_ring`, `isolbox` | well and substrate contacts, rings, the isolated well |
+| `guard_ring_box`, `guard_ring_path` | cid's own: the ring as cid's Rectangle and Path tools draw it |
 | `via_stack`, `bondpad`, `sealring`, `chipText`, `NoFillerStack` | the rest |
 
 Each covers the same area as IHP's on every layer, and has the same labels;
