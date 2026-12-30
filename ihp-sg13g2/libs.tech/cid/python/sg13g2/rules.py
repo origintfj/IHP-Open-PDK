@@ -1,0 +1,29 @@
+"""The layout rules that several devices are drawn to, by the names they have
+in IHP's document (SG13G2_os_layout_rules.pdf). All are lengths but Cnt_b1_nr."""
+
+from cid.layout import um
+
+GRID = um(0.005)
+
+NW_c = um(0.31)             # NWell past P+ Activ
+NW_c1 = um(0.62)            # and that in thick gate oxide
+NW_e = um(0.24)             # NWell past an NWell tie
+NBL_a = um(1)               # nBuLay's width
+TGO_a = um(0.27)            # ThickGateOx past Activ
+TGO_c = um(0.34)            # and past GatPoly over Activ
+Gat_c = um(0.18)            # GatPoly past Activ
+Gat_d = um(0.07)            # GatPoly to Activ
+pSD_c = um(0.18)            # pSD past P+ Activ in NWell
+pSD_c1 = um(0.03)           # and that in PWell
+pSD_i = um(0.3)             # pSD past a gate
+pSD_i1 = um(0.4)            # and one in thick gate oxide
+Cnt_a = um(0.16)            # Cont's width and height
+Cnt_b = um(0.18)            # Cont to Cont
+Cnt_b1 = um(0.2)            # and that in an array of more than
+Cnt_b1_nr = 4               # so many rows and columns, less one
+Cnt_c = um(0.07)            # Activ past Cont
+Cnt_f = um(0.11)            # Cont on Activ to GatPoly
+M1_c1 = um(0.05)            # Metal1 past Cont, at the end of a line
+V1_a = um(0.19)             # Via1's width and height
+V1_b = um(0.22)             # Via1 to Via1
+V1_b1 = um(0.29)            # and that in a large array
