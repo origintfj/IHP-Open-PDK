@@ -78,7 +78,8 @@ On purpose, as IHP's are wrong there:
 - **`rppd`, `rhigh`:** where bends are pushed together (`ps` small), every
   segment of several has the length asked for and its notches filled, where
   IHP has only the first right.
-- **`guard_ring`:** one of an odd number of grid steps is on the grid.
+- **`guard_ring`, `inductor2`, `inductor3`:** one with a size or a space of an
+  odd number of grid steps is on the grid.
 - **Contacts and vias** that fit exactly are all there, where IHP's sums lose
   one to rounding now and then.
 
