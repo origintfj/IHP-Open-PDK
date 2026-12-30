@@ -26,8 +26,13 @@ def around(c, kind, distance):
 
 def guard_ring(c, kind, outer):
     """A guard ring to an nwell or psub, the outer edge of its Activ the box."""
-    x1, y1, x2, y2 = grown(outer, -WIDTH // 2)
-    strip(c, kind, [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)], middle(outer))
+    box_ring(c, kind, grown(outer, -WIDTH // 2))
+
+
+def box_ring(c, kind, box):
+    """The same, the box through the middle of its strip."""
+    x1, y1, x2, y2 = box
+    strip(c, kind, [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)], middle(box))
 
 
 def strip(c, kind, centreline, name=None):
@@ -87,8 +92,6 @@ def _turns(centreline):
     """The vertices of a centreline that it turns at, and its ends, the same
     one if it goes all the way round."""
     ways = [(_way(q[0] - p[0]), _way(q[1] - p[1])) for p, q in pairwise(centreline)]
-    if any(x and y for x, y in ways):
-        raise ValueError("a guard ring goes across and up only")
     closed = centreline[0] == centreline[-1]
     points = centreline[:-1] if closed else centreline
     turns = [p for i, p in enumerate(points) if not closed and i in (0, len(ways)) or ways[i - 1] != ways[i]]
