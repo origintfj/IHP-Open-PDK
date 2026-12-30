@@ -22,15 +22,16 @@ runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
 | `make-libraries` | makes those two again |
 | `vias.json` | its via library, loaded too but not listed to choose from |
 | `sg13g2_vias/` | that library: `via`, which the technology names as its via |
-| `python/` | what runs IHP's code for `sg13g2_pr/`'s cells |
+| `python/sg13g2/` | what the devices in `sg13g2_pr/` share: the layout rules by IHP's names for them, rows of cuts, rings, and the families such as MOS transistors and resistors |
+| `compare-ihp`, `compare/` | compares the devices with IHP's own, drawn by KLayout |
 
 ## Devices
 
-IHP's own parametric cells, every one KLayout has, named here as the models
-are where there is one:
+Every parametric cell the PDK has for KLayout, written for cid, and named
+here as the models are where there is one:
 
 ```python
-cell.pcell("sg13g2_pr", "sg13_lv_nmos", w=um(4), l=um(0.13), ng="4")
+cell.pcell("sg13g2_pr", "sg13_lv_nmos", w=um(4), l=um(0.13), ng=4)
 ```
 
 | Cells | |
@@ -46,28 +47,58 @@ cell.pcell("sg13g2_pr", "sg13_lv_nmos", w=um(4), l=um(0.13), ng="4")
 | `ntap1`, `ptap1`, `guard_ring`, `isolbox` | well and substrate contacts, rings, the isolated well |
 | `via_stack`, `bondpad`, `sealring`, `chipText`, `NoFillerStack` | the rest |
 
-The code that draws them is the PDK's own, in
-`libs.tech/klayout/python/sg13g2_pycell_lib`, run as it is: a change to it
-there is a change here. `python/cni` is the API it is written in, as much of
-it as it needs. The layouts are KLayout's shape for shape: 924 of them, each
-parameter of each device over its range, were compared, and only the text
-differs, below.
+Each covers the same area as IHP's on every layer, and has the same labels;
+it may do it in fewer shapes, such as one ring where IHP's is four boxes. To
+check, after a change here or in the PDK:
 
-A cell's parameters are IHP's, by their names. Lengths are in picometres, as
-`um()` makes them; what is text there, such as `ng` and `b`, is text here.
+```sh
+$PDK_ROOT/$PDK/libs.tech/cid/compare-ihp                  # every device
+$PDK_ROOT/$PDK/libs.tech/cid/compare-ihp rsil rppd        # or these
+```
 
-- **Nothing changes a parameter by itself.** KLayout corrects some before it
-  draws, by the PDK's Tcl callbacks: a resistor's length worked out again
-  from its resistance, an inductor's diameter raised to its least. Here what
-  is asked for is drawn, or refused where IHP's code refuses it.
-- **An inductor's `blockqrc` and `subE` are off if they are off.** KLayout's
-  callbacks turn both on whatever they are given, so its inductors always
-  have those layers.
-- **A label is one line:** the inductors' and the seal ring's, of several in
-  KLayout, have a space for each new line. No mask has them.
+It draws the 517 layouts in `compare/jobs.json` both ways, each parameter of
+each device over its range, and KLayout compares them layer by layer.
 
-Change `python/`, or IHP's code, and cid must be started again; a cell's own
-file is read again by itself.
+A cell's parameters have IHP's names. Lengths are in picometres, as `um()`
+makes them, numbers are numbers and yes or no is `True` or `False`, where
+IHP has text for some. Those that only show something worked out, such as a
+resistance, and those that do nothing are left out. **Nothing changes a
+parameter by itself:** what is asked for is drawn, or refused with the reason.
+
+### Where they differ from IHP's
+
+On purpose, as IHP's are wrong there:
+
+- **`bondpad`:** the vias of a filled octagon or circle are vias, where IHP
+  draws them on `Activ`. A circle has its `dfpad`, its areas free of fill on
+  every metal and, if filled, its lower metals.
+- **`sealring`:** its label's area is in mm², where IHP's is 10⁶ too small,
+  and has no version of the PDK. A boundary wider than the ring leaves the
+  passivation's corners in the ring.
+- **`rppd`, `rhigh`:** where bends are pushed together (`ps` small), every
+  segment of several has the length asked for and its notches filled, where
+  IHP has only the first right.
+- **`guard_ring`:** one of an odd number of grid steps is on the grid.
+- **Contacts and vias** that fit exactly are all there, where IHP's sums lose
+  one to rounding now and then.
+
+Refused, as IHP's draws something that cannot work: fingers narrower than a
+transistor's rules, an inductor smaller than its turns need, an odd number of
+turns in `inductor3`, resistors too short for their bends, a `cap_cmomi` or
+`via_stack` whose bottom metal is above its top, a bond pad with no opening,
+sizes under the least that a device's form gives.
+
+Drawn as IHP's, though doubtful:
+
+- A MOS finger under 0.3 µm wide of an odd number of grid steps has no
+  source or drain contacts.
+- Resistors with an odd number of bends, several in series or in parallel:
+  the links cross the other end's contacts.
+- `cap_cmomf`: next to the PLUS side the first finger is PLUS too on metals
+  with upright fingers.
+
+A cell's own file is read again by itself after a change. After one in
+`python/`, cid must be started again.
 
 ## Standard and I/O cells
 
