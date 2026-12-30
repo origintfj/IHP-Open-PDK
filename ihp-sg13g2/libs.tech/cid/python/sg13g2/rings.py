@@ -12,6 +12,7 @@ LEAST = 2 * (WIDTH - Cnt_c + Cnt_b) + Cnt_a         # a side with a contact betw
 # The parameters of a device that may have one around it.
 NWELL = choice("none", "nwell", label="Guard Ring Type", help="guardRingType")
 PSUB = choice("none", "psub", label="Guard Ring Type", help="guardRingType")
+EITHER = choice("none", "nwell", "psub", label="Guard Ring Type", help="guardRingType")
 DISTANCE = length(min=um(0.6), label="Guard Ring Distance", help="guardRingDistance")
 
 
