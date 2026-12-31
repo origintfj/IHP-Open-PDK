@@ -115,8 +115,10 @@ A cell's own file is read again by itself after a change. After one in
 ## Design rule checks
 
 The Verify menu of a layout window runs IHP's own decks, in
-`libs.tech/klayout/tech/drc`, with KLayout, which has to be on your path. Each
-has a form of its deck's switches, and lists what it finds in the errors panel:
+`libs.tech/klayout/tech/drc`, with the KLayout on your path. That has to be a
+version the decks work with, which the PDK's `versions.txt` names: 0.28, as some
+systems have, fails. Each has a form of its deck's switches, and lists what it
+finds in the errors panel:
 
 | Verify | |
 | --- | --- |
