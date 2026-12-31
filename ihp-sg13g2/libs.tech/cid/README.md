@@ -24,6 +24,7 @@ runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
 | `vias.json` | its via library, loaded too but not listed to choose from |
 | `sg13g2_vias/` | that library: `via`, which the technology names as its via |
 | `python/sg13g2/` | what the devices in `sg13g2_pr/` share: the layout rules by IHP's names for them, rows of cuts, stacks of metals and vias, rings, and the families such as MOS transistors and resistors |
+| `python/sg13g2/drc.py` | the layout window's Verify menu: IHP's design rule decks for KLayout |
 | `compare-ihp`, `compare/` | compares the devices with IHP's own, drawn by KLayout |
 
 ## Devices
@@ -110,6 +111,26 @@ Drawn as IHP's, though doubtful:
 
 A cell's own file is read again by itself after a change. After one in
 `python/`, cid must be started again.
+
+## Design rule checks
+
+The Verify menu of a layout window runs IHP's own decks, in
+`libs.tech/klayout/tech/drc`, with KLayout, which has to be on your path. Each
+has a form of its deck's switches, and lists what it finds in the errors panel:
+
+| Verify | |
+| --- | --- |
+| DRC | the main rules, by group: devices, metals, forbidden layers, pins, grid, angles, recommended rules |
+| DRC: Density | how much of the chip each layer covers |
+| DRC: Antenna | the metal joined to a gate against the gate's area |
+| DRC: Extra Rules | more rules, for filler, latch-up and others, that IHP says are not verified |
+
+They run flat unless the form says deep, but for the density, which IHP's deck
+always checks deep. From Python:
+
+```python
+w.command("Verify", "DRC", mode="deep", recommended=False)
+```
 
 ## Standard and I/O cells
 

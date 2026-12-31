@@ -24,3 +24,6 @@ cid.libraries.load(os.path.join(folder, "libraries.json"))
 # Its vias, which the technology names: placed by Draw > Via, so not listed
 # with the libraries to choose from.
 cid.libraries.load(os.path.join(folder, "vias.json"))
+
+# Its design rule checks, in the layout windows' Verify menu.
+import sg13g2.drc
