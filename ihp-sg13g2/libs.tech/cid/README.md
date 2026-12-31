@@ -13,8 +13,9 @@ runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
 | File | What |
 | --- | --- |
 | `cid.init.py` | loads the technology and the PDK's libraries, and names the inspector's template |
-| `ihp-sg13g2.json` | the technology: layers by KLayout's names, colours and stipples, the grid, the contact and via cut rules, and the via cell |
+| `ihp-sg13g2.json` | the technology: layers by KLayout's names, colours and stipples, their minimum widths, the grid, the contact and via cut rules, and the via cell |
 | `make-technology` | makes `ihp-sg13g2.json` again from the PDK's KLayout and magic files |
+| `minimum_widths.py` | the part of that which gives the layers their minimum widths |
 | `cid.inspector.template.json` | what a new inspector setup starts from: the models and corners, for ngspice and Xyce |
 | `libraries.json` | the PDK's libraries, loaded as well as the project's own |
 | `sg13g2_pr/` | one of them: IHP's devices, as parametric cells |

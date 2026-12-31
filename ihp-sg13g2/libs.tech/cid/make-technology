@@ -1,9 +1,9 @@
 #!/bin/sh
 # Makes ihp-sg13g2.json, beside this script, again from the PDK's own files:
-# KLayout's for the layers, how they are drawn and the grid, and magic's for
-# the contact and via cut rules; its via is the one in sg13g2_vias. Run it
-# when they change, with a cid module loaded whose checkout has scripts/,
-# where the converters are.
+# KLayout's for the layers, how they are drawn, their minimum widths and the
+# grid, and magic's for the contact and via cut rules; its via is the one in
+# sg13g2_vias. Run it when they change, with a cid module loaded whose
+# checkout has scripts/, where the converters are.
 set -e
 folder=$(cd "$(dirname "$0")" && pwd)
 tech=$folder/..
@@ -11,5 +11,7 @@ new=$(mktemp -d)
 trap 'rm -r "$new"' EXIT
 cid -n -q "$CID_HOME/scripts/magic_technology.py" "$tech/magic/ihp-sg13g2.tech" > "$new/magic.json"
 cid -n -q "$CID_HOME/scripts/klayout_technology.py" "$tech/klayout/tech/sg13g2.lyt" ihp-sg13g2 \
-    "$new/magic.json" sg13g2_vias/via > "$new/ihp-sg13g2.json"
+    "$new/magic.json" sg13g2_vias/via > "$new/layers.json"
+cid -n -q "$folder/minimum_widths.py" "$new/layers.json" \
+    "$tech/klayout/python/sg13g2_pycell_lib/sg13g2_tech.json" > "$new/ihp-sg13g2.json"
 cat "$new/ihp-sg13g2.json" > "$folder/ihp-sg13g2.json"
