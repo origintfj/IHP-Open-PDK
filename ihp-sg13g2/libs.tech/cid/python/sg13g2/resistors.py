@@ -8,6 +8,8 @@ from .shapes import cuts, grid, grown, heat, rect, value
 
 COVER = um(0.18)                        # EXTBlock and the implants past a head
 
+BEND = 2 / 1.85                         # a bend's length for its resistance, in widths, as IHP has it
+
 # The parameters of a resistor that may be several.
 SEGMENTS = integer(min=1, label="Number of Segments", help="NumberOfSegments")
 CONNECTION = choice("None", "Serial", "Parallel", label="Segment Connection", help="SegmentConnection")
@@ -57,7 +59,7 @@ def resistance(length, w, bends, ps, *, sheet, wider, ends):
     square, wider how much wider the body is than drawn, and ends the ohms of
     each contact for a µm of width."""
     width = w + wider
-    return sheet * (length + bends * (2 / 1.85 * width + ps)) / width + 2 * ends / (w / um(1))
+    return sheet * (length + bends * (BEND * width + ps)) / width + 2 * ends / (w / um(1))
 
 
 def head(c, x, y, up, w, contact, cover, metal=M1_c1):

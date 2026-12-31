@@ -110,7 +110,7 @@ def _way(v):
 
 def _contacts(low, high):
     """Where each contact of a side starts: as many as fit, from both ends, what
-    is left over between the two halves."""
+    is left over between the two halves, as in IHP's guard rings."""
     n, pitch = (high - low + Cnt_b) // (Cnt_a + Cnt_b), Cnt_a + Cnt_b
     first = max(n // 2, 1)
     return [low + i * pitch if i < first else high - Cnt_a - (n - 1 - i) * pitch for i in range(n)]

@@ -49,7 +49,8 @@ def mos(c, name, w, l, ng, contacts, strap, *, least, hv=False, pins=True):
 
     # Where the gates' contacts start and end, up: clear of the Activ that is
     # as wide as they are, and of the terminals' Metal1.
-    past = max((extra - low if l < PAD else 0) + Cnt_e, metal[1] - high + M1_b)
+    activ = extra - low if l < PAD else 0           # how far that goes past the finger
+    past = max(activ + Cnt_e, metal[1] - high + M1_b)
     rows = {"top": (high + past, high + past + Cnt_a), "bottom": (low - past - Cnt_a, low - past)}
     rows = [rows[end] for end in rows if contacts in (end, "both")]
     side = max(grid((PAD - l + GRID) // 2), 0)      # GatPoly beside a gate, there
@@ -73,13 +74,13 @@ def mos(c, name, w, l, ng, contacts, strap, *, least, hv=False, pins=True):
         x = gate[2] + gap
         terminal(x, i == 0)
 
-    activ = 0, low, x + Cnt_a + Cnt_c, high
-    rect(c, "Activ", activ)
+    island = 0, low, x + Cnt_a + Cnt_c, high
+    rect(c, "Activ", island)
     if p:
-        rect(c, "pSD", grown(activ, pSD_c, pSD_i1 if hv else pSD_i))
-        well = grown((0, 0, activ[2], top), NW_c1 if hv else NW_c)
+        rect(c, "pSD", grown(island, pSD_c, pSD_i1 if hv else pSD_i))
+        well = grown((0, 0, island[2], top), NW_c1 if hv else NW_c)
         rect(c, "NWell", well)
         if hv:
             rect(c, "ThickGateOx", well)
     elif hv:
-        rect(c, "ThickGateOx", grown(activ, TGO_a, Gat_c + TGO_c))
+        rect(c, "ThickGateOx", grown(island, TGO_a, Gat_c + TGO_c))

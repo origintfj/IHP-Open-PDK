@@ -26,6 +26,12 @@ def side(across):
     return grid(int(across / (2 * DIAGONAL)))
 
 
+def _slant(across):
+    """How much longer half the side of an octagon is, so far further out: by the
+    tangent of 22.5 degrees, as IHP rounds it."""
+    return grid(across * 4143 // 10000)
+
+
 def octagon(half, across, y, up=1):
     """The upper half of an octagon around (0, y), from left to right, or going
     down the lower."""
@@ -38,8 +44,8 @@ def inductor(c, name, w, s, d, turns, extracted, etched, ring, distance, middle=
     w, s = 2 * grid(w // 2), 2 * grid(s // 2)
     d = 2 * grid(d // 2)
     beside = grid(int(w / sqrt(2) + s / 2))             # where a crossing starts, from the middle
-    cross = beside + grid(s * 4143 // 10000) + 2 * OVER # and where it is over
-    corner = grid(w * 4143 // 10000) + OVER             # half an octagon's side more, outside a turn
+    cross = beside + _slant(s) + 2 * OVER          # and where it is over
+    corner = _slant(w) + OVER                       # half an octagon's side more, outside a turn
     end = cross + s + w
     if turns <= 2:
         end = s + w // 2 if middle else s // 2          # nothing crosses between the ends
@@ -103,7 +109,7 @@ def inductor(c, name, w, s, d, turns, extracted, etched, ring, distance, middle=
 
 def _least(w, s, turns, beside):
     """The least inner diameter that the crossings have room in."""
-    gap = beside + grid(s * 4143 // 10000)
+    gap = beside + _slant(s)
     if turns == 1:
         least = (s + 2 * w) * DIAGONAL + 4 * OVER
     elif turns == 2:

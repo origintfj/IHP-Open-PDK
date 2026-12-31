@@ -22,7 +22,7 @@ runpy.run_path(os.path.expandvars("$PDK_ROOT/$PDK/libs.tech/cid/cid.init.py"))
 | `make-libraries` | makes those two again |
 | `vias.json` | its via library, loaded too but not listed to choose from |
 | `sg13g2_vias/` | that library: `via`, which the technology names as its via |
-| `python/sg13g2/` | what the devices in `sg13g2_pr/` share: the layout rules by IHP's names for them, rows of cuts, rings, and the families such as MOS transistors and resistors |
+| `python/sg13g2/` | what the devices in `sg13g2_pr/` share: the layout rules by IHP's names for them, rows of cuts, stacks of metals and vias, rings, and the families such as MOS transistors and resistors |
 | `compare-ihp`, `compare/` | compares the devices with IHP's own, drawn by KLayout |
 
 ## Devices
@@ -58,7 +58,8 @@ $PDK_ROOT/$PDK/libs.tech/cid/compare-ihp rsil rppd        # or these
 ```
 
 It draws the 517 layouts in `compare/jobs.json` both ways, each parameter of
-each device over its range, and KLayout compares them layer by layer.
+each device over its range, and KLayout compares them layer by layer. What is
+[not as IHP's](#where-they-differ-from-ihps) it checks too, by `compare/check.py`.
 
 The four MOS transistors can have contacts to their gates, which IHP's have
 not: `gate_contacts` is `"none"`, `"top"`, `"bottom"` or `"both"`, the ends of

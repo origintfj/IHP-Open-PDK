@@ -14,6 +14,19 @@ GATE = um(0.3)                      # the width of the gates' contacts
 GATE_GAP = um(0.235)                # Activ to the gates' ring, up and down
 GUARD = um(0.32)                    # the guard ring's width
 GUARD_GAP = um(0.36)                # the gates' ring to it
+GUARD_CONTACT = um(0.08)            # and its edge to its contacts, at its sides
+GUARD_END = um(0.11)                # and at an end
+FIRST = um(0.065)                   # how much less than its rows Activ goes before the first gate
+NEXT = um(0.03)                     # and from one gate to the next
+SHORT, HIGH = um(0.14), um(1)       # gates shorter than this, and as wide as that, have more room
+WIDE = um(1.52)                     # from this width on, vias are as far apart as in an array
+REACH = um(0.13), um(0.17)          # GatPoly past Activ: with up to two rows, and with more
+INSIDE = um(0.075), um(0.36)        # the gates' joined ends in from Activ's: with one row, and with more
+JOINED = um(0.05), um(0.02)         # GatPoly there past its Metal1, across and up
+JOINED_CONTACT = um(0.02)           # and that Metal1 past its contacts, across
+HV = um(0.35)                       # what is around the guard ring goes so much further in thick gate oxide
+IMPLANT = um(0.5), um(0.6)          # pSD of a pMOS in from the guard ring's edge, across and up
+NAME = um(0.24)                     # the height of its name
 
 
 def rfmos(c, name, w, l, ng, rows, metal2, gate_ring, guard, *, least, hv=False):
@@ -22,15 +35,15 @@ def rfmos(c, name, w, l, ng, rows, metal2, gate_ring, guard, *, least, hv=False)
     up to Metal2 or not. guard is which sides of the guard ring have contacts."""
     p = name.startswith("rfpmos")
     finger = finger_width(w, ng, least)
-    via_space = V1_b if finger < um(1.52) else V1_b1
+    via_space = V1_b if finger < WIDE else V1_b1
     # The shortest gates have more room beside them.
-    more = GRID if l < um(0.14) and finger >= um(1) else 0
-    end = rows * ROW - um(0.065) + more                 # Activ before the first gate
-    pitch = rows * ROW - um(0.03) + 2 * more + l        # one gate to the next
-    reach = um(0.17) if rows > 2 else um(0.13)          # GatPoly beside Activ
+    more = GRID if l < SHORT and finger >= HIGH else 0
+    end = rows * ROW - FIRST + more                     # Activ before the first gate
+    pitch = rows * ROW - NEXT + 2 * more + l            # one gate to the next
+    reach = REACH[rows > 2]
     # What is around the guard ring, and around that.
     first = NW_c if p else pSD_c1
-    past = first + (um(0.35) if hv else 0)
+    past = first + (HV if hv else 0)
 
     x1, y1 = past + GUARD + GUARD_GAP + GATE + reach, past + GUARD + GUARD_GAP + GATE + GATE_GAP
     x2, y2 = x1 + finger, y1 + 2 * end + (ng - 1) * pitch + l
@@ -54,12 +67,12 @@ def rfmos(c, name, w, l, ng, rows, metal2, gate_ring, guard, *, least, hv=False)
     for i in range(ng):
         y = y1 + end + i * pitch
         c.rect("GatPoly", (x1 - reach, y), (x2 + reach, y + l))
-    inside = um(0.075) if rows == 1 else um(0.36)
+    inside = INSIDE[rows > 1]
     for x in x1 - reach - GATE, x2 + reach:
         c.rect("GatPoly", (x, y1 + inside), (x + GATE, y2 - inside))
-        metal = x + um(0.05), y1 + inside + um(0.02), x + GATE - um(0.05), y2 - inside - um(0.02)
+        metal = grown((x, y1 + inside, x + GATE, y2 - inside), -JOINED[0], -JOINED[1])
         rect(c, "Metal1", metal)
-        cuts(c, "Cont", grown(metal, um(-0.02), -M1_c1), space=via_space)
+        cuts(c, "Cont", grown(metal, -JOINED_CONTACT, -M1_c1), space=via_space)
         if x < x1:
             rect(c, ("Metal1", "pin"), metal)
             c.text("TEXT", "G", middle(metal), GATE)
@@ -74,19 +87,19 @@ def rfmos(c, name, w, l, ng, rows, metal2, gate_ring, guard, *, least, hv=False)
         for y in bottom, top - GUARD:
             side = left, y, right, y + GUARD
             rect(c, "Metal1", side)
-            cuts(c, "Cont", grown(side, um(-0.08)))
-        tie = left, bottom + um(0.08), right, bottom + um(0.24)
+            cuts(c, "Cont", grown(side, -GUARD_CONTACT))
+        tie = left, bottom + GUARD_CONTACT, right, bottom + GUARD_CONTACT + Cnt_a
         rect(c, ("Metal1", "pin"), tie)
         c.text("TEXT", "TIE", middle(tie), GUARD // 2)
     for x, sides in (left, ["Yes"]), (right - GUARD, ["Yes", "U"]):
         if guard in sides:
             side = x, bottom + GUARD, x + GUARD, top - GUARD
             rect(c, "Metal1", side)
-            cuts(c, "Cont", grown(side, um(-0.08), um(-0.11)))
-    c.text("TEXT", name, ((left + right) // 2, top - GUARD // 2), um(0.24))
+            cuts(c, "Cont", grown(side, -GUARD_CONTACT, -GUARD_END))
+    c.text("TEXT", name, ((left + right) // 2, top - GUARD // 2), NAME)
 
     if p:
-        rect(c, "pSD", grown(outer, um(-0.5), um(-0.6)))
+        rect(c, "pSD", grown(outer, -IMPLANT[0], -IMPLANT[1]))
         rect(c, "NWell", grown(outer, past))
         if hv:
             rect(c, "ThickGateOx", grown(outer, first))

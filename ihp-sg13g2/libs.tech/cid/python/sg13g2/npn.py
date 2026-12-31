@@ -92,7 +92,8 @@ def vias(c, x, le):
 
 
 def column(c, layer, x, low, high, size, space):
-    """As many cuts as fit from low to high, from low up."""
+    """As many cuts as fit from low to high, from low up, as in IHP's
+    bipolars."""
     for y in range(low, high - size + 1, size + space):
         c.rect(layer, (x - size // 2, y), (x - size // 2 + size, y + size))
 

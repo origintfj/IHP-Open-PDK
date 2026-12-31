@@ -1,5 +1,6 @@
 """The layout rules that several devices are drawn to, by the names they have
-in IHP's document (SG13G2_os_layout_rules.pdf). All are lengths but those in _nr."""
+in IHP's document (SG13G2_os_layout_rules.pdf). All are lengths but those in _nr,
+and the areas, which say so."""
 
 from cid.layout import um
 
@@ -14,6 +15,7 @@ NBL_a = um(1)               # nBuLay's width
 TGO_a = um(0.27)            # ThickGateOx past Activ
 TGO_c = um(0.34)            # and past GatPoly over Activ
 Act_b = um(0.21)            # Activ to Activ
+Act_d = um(0.122) * um(1)   # Activ's area
 Gat_b = um(0.18)            # GatPoly to GatPoly
 Gat_c = um(0.18)            # GatPoly past Activ
 Gat_d = um(0.07)            # GatPoly to Activ
@@ -34,6 +36,7 @@ M1_a = um(0.16)             # Metal1's width
 M1_b = um(0.18)             # and to Metal1
 M1_c = 0                    # Metal1 past Cont
 M1_c1 = um(0.05)            # and that at the end of a line
+M1_d = um(0.09) * um(1)     # Metal1's area
 M1_e = um(0.22)             # Metal1 to a wide line of it
 M1_f = um(0.6)              # and to one of 10 µm
 EXTB_b = um(0.31)           # EXTBlock to EXTBlock
@@ -49,6 +52,7 @@ Mn_a = um(0.2)              # Metal2's to Metal5's width
 Mn_b = um(0.21)             # and to each other
 Mn_c = um(0.005)            # and past the via below
 Mn_c1 = um(0.05)            # and that at the end of a line
+Mn_d = um(0.144) * um(1)    # and area
 Vn_a = um(0.19)             # Via2's to Via4's width and height
 Vn_b = um(0.22)             # and to each other
 Vn_b1 = um(0.29)            # and that in a large array

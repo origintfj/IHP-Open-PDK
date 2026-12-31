@@ -31,7 +31,8 @@ def rect(c, layer, box):
 
 def spread(low, high, size, space):
     """Where each of as many cuts starts as fit from low to high, evenly
-    spread from end to end; one alone is in the middle."""
+    spread from end to end, as in most of IHP's devices; one alone is in the
+    middle."""
     n = (high - low + space) // (size + space)
     if n == 1:
         return [grid((low + high - size) // 2)]
@@ -40,7 +41,7 @@ def spread(low, high, size, space):
 
 def row(low, high, size, space):
     """Where each of as many cuts starts as fit from low to high, just space
-    apart and in the middle."""
+    apart and in the middle, as in IHP's capacitors, inductors and vias."""
     n = (high - low + space) // (size + space)
     first = low + (high - low - n * (size + space) + space) // 2
     return [grid(first + i * (size + space)) for i in range(n)]
@@ -62,7 +63,8 @@ def contacts(c, box, beside=M1_c1, up=None):
 
 
 def array(c, box):
-    """As many contacts as fit on Activ, in its middle, and the box they fill."""
+    """As many contacts as fit on Activ, in its middle, and the box they fill:
+    further apart both ways when many, as in IHP's taps and antenna diodes."""
     x1, y1, x2, y2 = grown(box, -Cnt_c)
     space = Cnt_b
     if min(len(row(x1, x2, Cnt_a, space)), len(row(y1, y2, Cnt_a, space))) >= Cnt_b1_nr:

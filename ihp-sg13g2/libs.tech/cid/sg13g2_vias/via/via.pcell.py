@@ -3,23 +3,12 @@ from math import isqrt
 
 from cid.layout import boolean, choice, integer, pcell, um
 
-METALS = ("Metal1", "Metal2", "Metal3", "Metal4", "Metal5", "TopMetal1", "TopMetal2")
+from sg13g2.rules import METALS, Act_d, M1_d, Mn_d
+from sg13g2.stacks import CUT, PAST, WIDTH, joined
 
-# The cuts under each metal, and how far past them the layer below goes,
-# and the metal itself, at a line's sides and at its ends: IHP's rules
-# (SG13G2_os_layout_rules.pdf).
-CUTS = {"Metal1": ("Cont", (um(0.07), um(0.07)), (0, um(0.05))),                # Cnt.c, Cnt.d; M1.c, M1.c1
-        "Metal2": ("Via1", (um(0.01), um(0.05)), (um(0.005), um(0.05))),        # V1.c, V1.c1; M2.c, M2.c1
-        "Metal3": ("Via2", (um(0.005), um(0.05)), (um(0.005), um(0.05))),       # and so on up
-        "Metal4": ("Via3", (um(0.005), um(0.05)), (um(0.005), um(0.05))),
-        "Metal5": ("Via4", (um(0.005), um(0.05)), (um(0.005), um(0.05))),
-        "TopMetal1": ("TopVia1", (um(0.1), um(0.1)), (um(0.42), um(0.42))),     # TV1.c; TV1.d
-        "TopMetal2": ("TopVia2", (um(0.5), um(0.5)), (um(0.5), um(0.5)))}       # TV2.c; TV2.d
-WIDTH = {"TopMetal1": um(1.64), "TopMetal2": um(2)}         # TM1.a, TM2.a; the others' pads are wide enough
-# The least area, M1.d, M2.d and so on, and Act.d: a pad's that no wire makes
-# larger. The top metals' width is enough, and GatPoly's pad.
-AREA = {"Activ": um(0.122) * um(1), "Metal1": um(0.09) * um(1), "Metal2": um(0.144) * um(1),
-        "Metal3": um(0.144) * um(1), "Metal4": um(0.144) * um(1), "Metal5": um(0.144) * um(1)}
+# The least area of a pad's that no wire makes larger. The top metals' width
+# is enough, and GatPoly's pad.
+AREA = {"Activ": Act_d, "Metal1": M1_d, **dict.fromkeys(("Metal2", "Metal3", "Metal4", "Metal5"), Mn_d)}
 EVEN = um(0.01)                                             # a side is so many of these, its middle on the grid
 # A pad: a line's end every way, so that it may be met from any, or a line
 # along x or y, as narrow as may be.
@@ -37,15 +26,6 @@ def _spacing(rule, rows, cols):
     large = rule["large"]
     least = min(_span(rule, n, rule["spacing"]) + 2 * rule["border"] for n in (rows, cols))
     return large["spacing"] if large and least >= large["from"] else rule["spacing"]
-
-
-def _joined(bottom, top):
-    """The metals above bottom, up to top."""
-    first = METALS.index(bottom) + 1 if bottom in METALS else 0
-    joined = METALS[first:METALS.index(top) + 1]
-    if not joined:
-        raise ValueError(f"top: {top} is not above {bottom}")
-    return joined
 
 
 def _rules(technology):
@@ -75,9 +55,9 @@ def _enlarged(pad, w, h, area):
 def _joins(bottom, top, bottom_pad, top_pad):
     """For each layer of cuts, and each of the two it joins: the cut, the
     layer, and how far past its cuts that goes along x and along y."""
-    joined = _joined(bottom, top)
-    for below, metal in zip((bottom, *joined), joined):
-        cut, under, over = CUTS[metal]
+    metals = joined(bottom, top)
+    for below, metal in zip((bottom, *metals), metals):
+        cut, (under, over) = CUT[metal], PAST[metal]
         yield cut, below, _past(bottom_pad if below == bottom else top_pad, *under)
         yield cut, metal, _past(top_pad, *over)
 
@@ -151,8 +131,8 @@ def draw(c, bottom: choice("Activ", "GatPoly", *METALS[:-1], label="Bottom layer
     def middle(layer, x, y, w, h):
         c.rect(layer, (x - w // 2, y - h // 2), (x + w // 2, y + h // 2))
 
-    for metal in _joined(bottom, top):
-        cut, _, _ = CUTS[metal]
+    for metal in joined(bottom, top):
+        cut = CUT[metal]
         size, spacing = rules[cut]["size"], _spacing(rules[cut], rows, cols)
         w, h = (_span(rules[cut], n, spacing) for n in (cols, rows))
         for row in range(rows):

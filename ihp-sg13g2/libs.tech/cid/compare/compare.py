@@ -19,12 +19,15 @@ import sg13g2_pycell_lib                    # noqa: E402,F401: IHP's library, SG
 
 
 def drawn_by_ihp(cell, parameters):
-    """IHP's cell, flat, in a layout of its own."""
+    """IHP's cell, flat, in a layout of its own; None if KLayout can't draw it,
+    which says why itself."""
     layout = pya.Layout()
     layout.technology_name = "sg13g2"
     layout.dbu = 0.001
     top = layout.create_cell("TOP")
     device = layout.create_cell(cell, "SG13_dev", parameters)
+    if device is None or device.bbox().empty():
+        return None
     top.insert(pya.DCellInstArray(device.cell_index(), pya.DTrans()))
     top.flatten(True)
     return layout, top
@@ -71,9 +74,9 @@ with open(shapes) as f:                     # noqa: F821: given by -rd
     jobs = json.load(f)
 different = 0
 for job in jobs:
-    layout, top = drawn_by_ihp(job["ihp"], job["ihp_parameters"])
+    drawn = drawn_by_ihp(job["ihp"], job["ihp_parameters"])
     found = [f"  {layer['layer']}: {what}" for layer in job["shapes"]
-             for what in differences(layout, top, layer, job.get("within", 0))]
+             for what in differences(*drawn, layer, job.get("within", 0))] if drawn else ["  IHP's was not drawn"]
     if found:
         different += 1
         print(job["cell"], job["parameters"], *found, sep="\n")
