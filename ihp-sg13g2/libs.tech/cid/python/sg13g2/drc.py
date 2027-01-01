@@ -13,8 +13,10 @@ VALUES = "a JSON file of the rules' values; empty for the PDK's"
 MINIMUM = "only the foundry's minimum rules, for its precheck"
 
 
-def _deck(name):
-    return os.path.normpath(os.path.join(DECKS, name))
+def _check(w, title, deck, switches):
+    """The cell shown in w checked by one of the decks, by its path in theirs."""
+    klayout.check(w, title, os.path.normpath(os.path.join(DECKS, deck)), switches,
+                  input="input", topcell="topcell", report="report")
 
 
 def _values(path):
@@ -37,11 +39,11 @@ def main(w,
                                                  "metal1 via1") = "",
          threads: integer(1, label="Threads", help="for tiling") = os.cpu_count(),
          values: string(label="Rule values", help=VALUES) = ""):
-    klayout.check(w, "DRC", _deck("ihp-sg13g2.drc"),
-                  {"run_mode": mode, "no_feol": not devices, "no_beol": not metals, "no_forbidden": not forbidden,
-                   "no_pin": not pins, "no_offgrid": not grid, "no_angle": not angles,
-                   "no_recommended": not recommended, "precheck_drc": minimum, "tables": f"main {tables}".strip(),
-                   "threads": threads, **_values(values)})
+    _check(w, "DRC", "ihp-sg13g2.drc",
+           {"run_mode": mode, "no_feol": not devices, "no_beol": not metals, "no_forbidden": not forbidden,
+            "no_pin": not pins, "no_offgrid": not grid, "no_angle": not angles,
+            "no_recommended": not recommended, "precheck_drc": minimum, "tables": f"main {tables}".strip(),
+            "threads": threads, **_values(values)})
 
 
 @command("Verify", "DRC: Density")
@@ -49,14 +51,14 @@ def density(w, sanity: boolean(label="Boundary", help="also what is odd about th
             minimum: boolean(label="Minimum rules only", help=MINIMUM) = False,
             threads: integer(1, label="Threads") = os.cpu_count(),
             values: string(label="Rule values", help=VALUES) = ""):
-    klayout.check(w, "DRC Density", _deck("rule_decks/density.drc"),
-                  {"density_sanity": sanity, "precheck_drc": minimum, "threads": threads, **_values(values)})
+    _check(w, "DRC Density", "rule_decks/density.drc",
+           {"density_sanity": sanity, "precheck_drc": minimum, "threads": threads, **_values(values)})
 
 
 @command("Verify", "DRC: Antenna")
 def antenna(w, mode: choice("flat", "deep", label="Mode", help=DEEP) = "flat",
             values: string(label="Rule values", help=VALUES) = ""):
-    klayout.check(w, "DRC Antenna", _deck("rule_decks/antenna.drc"), {"run_mode": mode, **_values(values)})
+    _check(w, "DRC Antenna", "rule_decks/antenna.drc", {"run_mode": mode, **_values(values)})
 
 
 @command("Verify", "DRC: Extra Rules")
@@ -64,6 +66,6 @@ def extra(w, mode: choice("flat", "deep", label="Mode", help=DEEP) = "flat",
           filler: boolean(label="Filler") = True,
           latch_up: boolean(label="Latch-up") = True,
           recommended: boolean(label="Recommended rules") = True):
-    klayout.check(w, "DRC Extra Rules", _deck("rule_decks/sg13g2_maximal.drc"),
-                  {"run_mode": mode, "fillerRules": filler, "latchUpRules": latch_up,
-                   "no_recommended": not recommended})
+    _check(w, "DRC Extra Rules", "rule_decks/sg13g2_maximal.drc",
+           {"run_mode": mode, "fillerRules": filler, "latchUpRules": latch_up,
+            "no_recommended": not recommended})
